@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <!-- 单一工作流：前端恒在 webroot/taskpane.html，后端用 HTTPS 送出来。
+       SourceLocation = https://127.0.0.1:3141/taskpane.html。
+       换宿主只改 <Host Name="..."/>（Word=Document）与 Resources 里的图标路径。 -->
+  <Id>1d92f7f2-7b2c-4b2b-9a8a-6e1c40e8b7f1</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Pi4Word (Local Python)</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Pi4Word" />
+  <Description DefaultValue="Pi4Word — AI assistant in Word powered by Pi Agent, packaged with Python." />
+  <IconUrl DefaultValue="https://127.0.0.1:3141/assets/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://127.0.0.1:3141/assets/icon-80.png" />
+  <SupportUrl DefaultValue="https://github.com/tmustier/pi-for-word" />
+
+  <Hosts>
+    <Host Name="Document" />
+  </Hosts>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://127.0.0.1:3141/taskpane.html" />
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="PiGroup">
+                <Label resid="GroupLabel" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                <Control xsi:type="Button" id="OpenPiButton">
+                  <Label resid="ButtonLabel" />
+                  <Supertip>
+                    <Title resid="ButtonLabel" />
+                    <Description resid="ButtonDesc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon16" />
+                    <bt:Image size="32" resid="Icon32" />
+                    <bt:Image size="80" resid="Icon80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Pi4WordTaskPane</TaskpaneId>
+                    <SourceLocation resid="TaskpaneUrl" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon16" DefaultValue="https://127.0.0.1:3141/assets/icon-16.png" />
+        <bt:Image id="Icon32" DefaultValue="https://127.0.0.1:3141/assets/icon-32.png" />
+        <bt:Image id="Icon80" DefaultValue="https://127.0.0.1:3141/assets/icon-80.png" />
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="TaskpaneUrl" DefaultValue="https://127.0.0.1:3141/taskpane.html" />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GroupLabel" DefaultValue="Pi4Word" />
+        <bt:String id="ButtonLabel" DefaultValue="Open Pi4Word" />
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="ButtonDesc" DefaultValue="Open the Pi4Word AI assistant sidebar" />
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

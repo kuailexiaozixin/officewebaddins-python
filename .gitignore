@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 虚拟环境
+.venv/
+venv/
+
+# 运行时数据与凭证
+*.sesskey
+*.log
+data/
+*.db
+
+# 编辑器
+.idea/
+.vscode/
+
+# 构建产物
+dist/
+build/
+*.spec
+
+# 备份文件
+*.bak*
+*.tmp
+
+# 系统
+.DS_Store
+Thumbs.db

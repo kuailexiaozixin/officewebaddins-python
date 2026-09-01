@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dd_uD5pT.js";var t=e({describeExtensionRuntimeMode:()=>i,isSandboxCandidateTrust:()=>n,resolveExtensionRuntimeMode:()=>r});function n(e){return e===`inline-code`||e===`remote-url`}function r(e,t){return n(e)?t?`host`:`sandbox-iframe`:`host`}function i(e){return e===`sandbox-iframe`?`sandbox iframe`:`host runtime`}export{r as n,t as r,i as t};
