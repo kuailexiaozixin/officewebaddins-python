@@ -30,3 +30,11 @@ build/
 # 系统
 .DS_Store
 Thumbs.db
+
+# 例外：示例内嵌的第三方 pdf.js worker 是运行时必需资源（被已发布的
+# examples/Pi4Word/webroot/index.min.js 引用），需随仓库分发，不受上条 build/ 影响
+!**/pdfjs-dist/build/
+
+# 安全：该前端构建产物内硬编码了第三方 Google OAuth 客户端凭据
+# （client_id / client_secret），GitHub 推送保护会拦截，禁止入库
+provider-login-*.js
