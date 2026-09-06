@@ -1,0 +1,2353 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <!-- VizExcel：Excel 内置 Python 可视化加载项（对标 Power BI 可视化 + EasyShu）。
+       功能区（Ribbon）对标 EasyShu：多分组图表按钮，选中数据→点按钮→静态图直接插入
+       工作表 / 交互图打开任务窗格展示；任务窗格做精细配置与切片器。
+       SourceLocation = https://127.0.0.1:3141/taskpane.html
+       FunctionFile    = https://127.0.0.1:3141/commands.html（ExecuteFunction 命令运行时） -->
+  <Id>BE04E3DA-FA0E-4C7D-8B17-E04CF76B99EC</Id>
+  <Version>1.0.0.1</Version>
+  <ProviderName>VizExcel (Local Python)</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="VizExcel" />
+  <Description DefaultValue="在 Excel 中用 Python 一键生成可视化图表（对标 Power BI 可视化 + EasyShu）。" />
+  <IconUrl DefaultValue="https://127.0.0.1:3141/assets/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://127.0.0.1:3141/assets/icon-80.png" />
+  <SupportUrl DefaultValue="https://github.com/" />
+
+  <Hosts>
+    <Host Name="Workbook" />
+  </Hosts>
+
+  <Requirements>
+    <Sets DefaultMinVersion="1.9">
+      <Set Name="ExcelApi" MinVersion="1.9" />
+    </Sets>
+  </Requirements>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://127.0.0.1:3141/taskpane.html" />
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <!-- V1_0 必需的首个子元素（官方 VersionOverrides 1.0 TaskPane 规范） -->
+    <Description resid="Commands.Description" />
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <FunctionFile resid="CommandsUrl" />
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <!-- 自定义功能区：对标 EasyShu 独立选项卡（CustomTab，V1_0 方案，官方支持） -->
+            <CustomTab id="TabVizExcel">
+
+              <!-- ============ 组 1：VizExcel（入口 + 数据） ============ -->
+              <Group id="G_VizExcel">
+                <Label resid="G_VizExcel_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                <Control xsi:type="Button" id="OpenPanelButton">
+                  <Label resid="OpenPanel_Label" />
+                  <Supertip>
+                    <Title resid="OpenPanel_Label" />
+                    <Description resid="OpenPanel_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon16" />
+                    <bt:Image size="32" resid="Icon32" />
+                    <bt:Image size="80" resid="Icon80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VizExcelTaskPane</TaskpaneId>
+                    <SourceLocation resid="TaskpaneUrl" />
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="ReadDataButton">
+                  <Label resid="ReadData_Label" />
+                  <Supertip>
+                    <Title resid="ReadData_Label" />
+                    <Description resid="ReadData_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_readSelection_16" />
+                    <bt:Image size="32" resid="Icon_readSelection_32" />
+                    <bt:Image size="80" resid="Icon_readSelection_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>readSelection</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+
+              <!-- ============ 组 2：经典图表（对标 EasyShu 经典图表 + Power BI 比较趋势） ============ -->
+              <Group id="G_Classic">
+                <Label resid="G_Classic_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                                <Control xsi:type="Menu" id="Menu_Classic">
+                  <Label resid="G_Classic_Label" />
+                  <Supertip>
+                    <Title resid="G_Classic_Label" />
+                    <Description resid="G_Classic_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_bar_16" />
+                    <bt:Image size="32" resid="Icon_chart_bar_32" />
+                    <bt:Image size="80" resid="Icon_chart_bar_80" />
+                  </Icon>
+                  <Items>
+                <Item id="Item_bar">
+                  <Label resid="bar_Label" />
+                  <Supertip><Title resid="bar_Label" /><Description resid="bar_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_bar_16" />
+                    <bt:Image size="32" resid="Icon_chart_bar_32" />
+                    <bt:Image size="80" resid="Icon_chart_bar_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_bar</FunctionName></Action>
+                </Item>
+                <Item id="Item_barh">
+                  <Label resid="barh_Label" />
+                  <Supertip><Title resid="barh_Label" /><Description resid="barh_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_barh_16" />
+                    <bt:Image size="32" resid="Icon_chart_barh_32" />
+                    <bt:Image size="80" resid="Icon_chart_barh_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_barh</FunctionName></Action>
+                </Item>
+                <Item id="Item_line">
+                  <Label resid="line_Label" />
+                  <Supertip><Title resid="line_Label" /><Description resid="line_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_line_16" />
+                    <bt:Image size="32" resid="Icon_chart_line_32" />
+                    <bt:Image size="80" resid="Icon_chart_line_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_line</FunctionName></Action>
+                </Item>
+                <Item id="Item_area">
+                  <Label resid="area_Label" />
+                  <Supertip><Title resid="area_Label" /><Description resid="area_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_area_16" />
+                    <bt:Image size="32" resid="Icon_chart_area_32" />
+                    <bt:Image size="80" resid="Icon_chart_area_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_area</FunctionName></Action>
+                </Item>
+                <Item id="Item_waterfall">
+                  <Label resid="waterfall_Label" />
+                  <Supertip><Title resid="waterfall_Label" /><Description resid="waterfall_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_waterfall_16" />
+                    <bt:Image size="32" resid="Icon_chart_waterfall_32" />
+                    <bt:Image size="80" resid="Icon_chart_waterfall_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_waterfall</FunctionName></Action>
+                </Item>
+                <Item id="Item_funnel">
+                  <Label resid="funnel_Label" />
+                  <Supertip><Title resid="funnel_Label" /><Description resid="funnel_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_funnel_16" />
+                    <bt:Image size="32" resid="Icon_chart_funnel_32" />
+                    <bt:Image size="80" resid="Icon_chart_funnel_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_funnel</FunctionName></Action>
+                </Item>
+                <Item id="Item_combo">
+                  <Label resid="combo_Label" />
+                  <Supertip><Title resid="combo_Label" /><Description resid="combo_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_combo_16" />
+                    <bt:Image size="32" resid="Icon_chart_combo_32" />
+                    <bt:Image size="80" resid="Icon_chart_combo_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_combo</FunctionName></Action>
+                </Item>
+                <Item id="Item_radar">
+                  <Label resid="radar_Label" />
+                  <Supertip><Title resid="radar_Label" /><Description resid="radar_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_radar_16" />
+                    <bt:Image size="32" resid="Icon_chart_radar_32" />
+                    <bt:Image size="80" resid="Icon_chart_radar_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_radar</FunctionName></Action>
+                </Item>
+                <Item id="Item_gantt">
+                  <Label resid="gantt_Label" />
+                  <Supertip><Title resid="gantt_Label" /><Description resid="gantt_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_gantt_16" />
+                    <bt:Image size="32" resid="Icon_chart_gantt_32" />
+                    <bt:Image size="80" resid="Icon_chart_gantt_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_gantt</FunctionName></Action>
+                </Item>
+                <Item id="Item_bullet">
+                  <Label resid="bullet_Label" />
+                  <Supertip><Title resid="bullet_Label" /><Description resid="bullet_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_bullet_16" />
+                    <bt:Image size="32" resid="Icon_chart_bullet_32" />
+                    <bt:Image size="80" resid="Icon_chart_bullet_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_bullet</FunctionName></Action>
+                </Item>
+                <Item id="Item_bar3d">
+                  <Label resid="bar3d_Label" />
+                  <Supertip><Title resid="bar3d_Label" /><Description resid="bar3d_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_bar3d_16" />
+                    <bt:Image size="32" resid="Icon_chart_bar3d_32" />
+                    <bt:Image size="80" resid="Icon_chart_bar3d_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_bar3d</FunctionName></Action>
+                </Item>
+                <Item id="Item_diverging">
+                  <Label resid="diverging_Label" />
+                  <Supertip><Title resid="diverging_Label" /><Description resid="diverging_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_diverging_16" />
+                    <bt:Image size="32" resid="Icon_chart_diverging_32" />
+                    <bt:Image size="80" resid="Icon_chart_diverging_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_diverging</FunctionName></Action>
+                </Item>
+                <Item id="Item_percent_stack">
+                  <Label resid="percent_stack_Label" />
+                  <Supertip><Title resid="percent_stack_Label" /><Description resid="percent_stack_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_percent_stack_16" />
+                    <bt:Image size="32" resid="Icon_chart_percent_stack_32" />
+                    <bt:Image size="80" resid="Icon_chart_percent_stack_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_percent_stack</FunctionName></Action>
+                </Item>
+                <Item id="Item_percent_stack_area">
+                  <Label resid="percent_stack_area_Label" />
+                  <Supertip><Title resid="percent_stack_area_Label" /><Description resid="percent_stack_area_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_percent_stack_area_16" />
+                    <bt:Image size="32" resid="Icon_chart_percent_stack_area_32" />
+                    <bt:Image size="80" resid="Icon_chart_percent_stack_area_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_percent_stack_area</FunctionName></Action>
+                </Item>
+                <Item id="Item_butterfly">
+                  <Label resid="butterfly_Label" />
+                  <Supertip><Title resid="butterfly_Label" /><Description resid="butterfly_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_butterfly_16" />
+                    <bt:Image size="32" resid="Icon_chart_butterfly_32" />
+                    <bt:Image size="80" resid="Icon_chart_butterfly_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_butterfly</FunctionName></Action>
+                </Item>
+                <Item id="Item_stack_bar">
+                  <Label resid="stack_bar_Label" />
+                  <Supertip><Title resid="stack_bar_Label" /><Description resid="stack_bar_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_stack_bar_16" />
+                    <bt:Image size="32" resid="Icon_chart_stack_bar_32" />
+                    <bt:Image size="80" resid="Icon_chart_stack_bar_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_stack_bar</FunctionName></Action>
+                </Item>
+                <Item id="Item_stack_area">
+                  <Label resid="stack_area_Label" />
+                  <Supertip><Title resid="stack_area_Label" /><Description resid="stack_area_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_stack_area_16" />
+                    <bt:Image size="32" resid="Icon_chart_stack_area_32" />
+                    <bt:Image size="80" resid="Icon_chart_stack_area_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_stack_area</FunctionName></Action>
+                </Item>
+                <Item id="Item_pyramid">
+                  <Label resid="pyramid_Label" />
+                  <Supertip><Title resid="pyramid_Label" /><Description resid="pyramid_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pyramid_16" />
+                    <bt:Image size="32" resid="Icon_chart_pyramid_32" />
+                    <bt:Image size="80" resid="Icon_chart_pyramid_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_pyramid</FunctionName></Action>
+                </Item>
+                <Item id="Item_slope">
+                  <Label resid="slope_Label" />
+                  <Supertip><Title resid="slope_Label" /><Description resid="slope_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_slope_16" />
+                    <bt:Image size="32" resid="Icon_chart_slope_32" />
+                    <bt:Image size="80" resid="Icon_chart_slope_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_slope</FunctionName></Action>
+                </Item>
+                <Item id="Item_lollipop">
+                  <Label resid="lollipop_Label" />
+                  <Supertip><Title resid="lollipop_Label" /><Description resid="lollipop_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_lollipop_16" />
+                    <bt:Image size="32" resid="Icon_chart_lollipop_32" />
+                    <bt:Image size="80" resid="Icon_chart_lollipop_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_lollipop</FunctionName></Action>
+                </Item>
+                  </Items>
+                </Control>
+              </Group>
+
+              <!-- ============ 组 3：部分与整体（对标 Power BI 部分整体 + EasyShu 圆形图） ============ -->
+              <Group id="G_PartWhole">
+                <Label resid="G_PartWhole_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                                <Control xsi:type="Menu" id="Menu_PartWhole">
+                  <Label resid="G_PartWhole_Label" />
+                  <Supertip>
+                    <Title resid="G_PartWhole_Label" />
+                    <Description resid="G_PartWhole_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pie_16" />
+                    <bt:Image size="32" resid="Icon_chart_pie_32" />
+                    <bt:Image size="80" resid="Icon_chart_pie_80" />
+                  </Icon>
+                  <Items>
+                <Item id="Item_pie">
+                  <Label resid="pie_Label" />
+                  <Supertip><Title resid="pie_Label" /><Description resid="pie_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pie_16" />
+                    <bt:Image size="32" resid="Icon_chart_pie_32" />
+                    <bt:Image size="80" resid="Icon_chart_pie_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_pie</FunctionName></Action>
+                </Item>
+                <Item id="Item_donut">
+                  <Label resid="donut_Label" />
+                  <Supertip><Title resid="donut_Label" /><Description resid="donut_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_donut_16" />
+                    <bt:Image size="32" resid="Icon_chart_donut_32" />
+                    <bt:Image size="80" resid="Icon_chart_donut_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_donut</FunctionName></Action>
+                </Item>
+                <Item id="Item_treemap">
+                  <Label resid="treemap_Label" />
+                  <Supertip><Title resid="treemap_Label" /><Description resid="treemap_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_treemap_16" />
+                    <bt:Image size="32" resid="Icon_chart_treemap_32" />
+                    <bt:Image size="80" resid="Icon_chart_treemap_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_treemap</FunctionName></Action>
+                </Item>
+                <Item id="Item_waffle">
+                  <Label resid="waffle_Label" />
+                  <Supertip><Title resid="waffle_Label" /><Description resid="waffle_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_waffle_16" />
+                    <bt:Image size="32" resid="Icon_chart_waffle_32" />
+                    <bt:Image size="80" resid="Icon_chart_waffle_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_waffle</FunctionName></Action>
+                </Item>
+                <Item id="Item_wordcloud">
+                  <Label resid="wordcloud_Label" />
+                  <Supertip><Title resid="wordcloud_Label" /><Description resid="wordcloud_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_wordcloud_16" />
+                    <bt:Image size="32" resid="Icon_chart_wordcloud_32" />
+                    <bt:Image size="80" resid="Icon_chart_wordcloud_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_wordcloud</FunctionName></Action>
+                </Item>
+                <Item id="Item_venn">
+                  <Label resid="venn_Label" />
+                  <Supertip><Title resid="venn_Label" /><Description resid="venn_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_venn_16" />
+                    <bt:Image size="32" resid="Icon_chart_venn_32" />
+                    <bt:Image size="80" resid="Icon_chart_venn_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_venn</FunctionName></Action>
+                </Item>
+                <Item id="Item_mosaic">
+                  <Label resid="mosaic_Label" />
+                  <Supertip><Title resid="mosaic_Label" /><Description resid="mosaic_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_mosaic_16" />
+                    <bt:Image size="32" resid="Icon_chart_mosaic_32" />
+                    <bt:Image size="80" resid="Icon_chart_mosaic_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_mosaic</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_circle_treemap">
+                  <Label resid="echarts_circle_treemap_Label" />
+                  <Supertip><Title resid="echarts_circle_treemap_Label" /><Description resid="echarts_circle_treemap_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_circle_treemap_16" />
+                    <bt:Image size="32" resid="Icon_circle_treemap_32" />
+                    <bt:Image size="80" resid="Icon_circle_treemap_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_circle_treemap</FunctionName></Action>
+                </Item>
+                  </Items>
+                </Control>
+              </Group>
+
+              <!-- ============ 组 4：分布与统计（对标 EasyShu 散点/统计 + Power BI 分布关系） ============ -->
+              <Group id="G_Stat">
+                <Label resid="G_Stat_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                                <Control xsi:type="Menu" id="Menu_Stat">
+                  <Label resid="G_Stat_Label" />
+                  <Supertip>
+                    <Title resid="G_Stat_Label" />
+                    <Description resid="G_Stat_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_scatter_16" />
+                    <bt:Image size="32" resid="Icon_chart_scatter_32" />
+                    <bt:Image size="80" resid="Icon_chart_scatter_80" />
+                  </Icon>
+                  <Items>
+                <Item id="Item_scatter">
+                  <Label resid="scatter_Label" />
+                  <Supertip><Title resid="scatter_Label" /><Description resid="scatter_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_scatter_16" />
+                    <bt:Image size="32" resid="Icon_chart_scatter_32" />
+                    <bt:Image size="80" resid="Icon_chart_scatter_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_scatter</FunctionName></Action>
+                </Item>
+                <Item id="Item_bubble">
+                  <Label resid="bubble_Label" />
+                  <Supertip><Title resid="bubble_Label" /><Description resid="bubble_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_bubble_16" />
+                    <bt:Image size="32" resid="Icon_chart_bubble_32" />
+                    <bt:Image size="80" resid="Icon_chart_bubble_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_bubble</FunctionName></Action>
+                </Item>
+                <Item id="Item_box">
+                  <Label resid="box_Label" />
+                  <Supertip><Title resid="box_Label" /><Description resid="box_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_box_16" />
+                    <bt:Image size="32" resid="Icon_chart_box_32" />
+                    <bt:Image size="80" resid="Icon_chart_box_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_box</FunctionName></Action>
+                </Item>
+                <Item id="Item_hist">
+                  <Label resid="hist_Label" />
+                  <Supertip><Title resid="hist_Label" /><Description resid="hist_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_hist_16" />
+                    <bt:Image size="32" resid="Icon_chart_hist_32" />
+                    <bt:Image size="80" resid="Icon_chart_hist_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_hist</FunctionName></Action>
+                </Item>
+                <Item id="Item_heatmap">
+                  <Label resid="heatmap_Label" />
+                  <Supertip><Title resid="heatmap_Label" /><Description resid="heatmap_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_heatmap_16" />
+                    <bt:Image size="32" resid="Icon_chart_heatmap_32" />
+                    <bt:Image size="80" resid="Icon_chart_heatmap_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_heatmap</FunctionName></Action>
+                </Item>
+                <Item id="Item_corr">
+                  <Label resid="corr_Label" />
+                  <Supertip><Title resid="corr_Label" /><Description resid="corr_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_corr_16" />
+                    <bt:Image size="32" resid="Icon_chart_corr_32" />
+                    <bt:Image size="80" resid="Icon_chart_corr_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_corr</FunctionName></Action>
+                </Item>
+                <Item id="Item_pareto">
+                  <Label resid="pareto_Label" />
+                  <Supertip><Title resid="pareto_Label" /><Description resid="pareto_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pareto_16" />
+                    <bt:Image size="32" resid="Icon_chart_pareto_32" />
+                    <bt:Image size="80" resid="Icon_chart_pareto_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_pareto</FunctionName></Action>
+                </Item>
+                <Item id="Item_errorbar">
+                  <Label resid="errorbar_Label" />
+                  <Supertip><Title resid="errorbar_Label" /><Description resid="errorbar_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_errorbar_16" />
+                    <bt:Image size="32" resid="Icon_chart_errorbar_32" />
+                    <bt:Image size="80" resid="Icon_chart_errorbar_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_errorbar</FunctionName></Action>
+                </Item>
+                <Item id="Item_density">
+                  <Label resid="density_Label" />
+                  <Supertip><Title resid="density_Label" /><Description resid="density_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_density_16" />
+                    <bt:Image size="32" resid="Icon_chart_density_32" />
+                    <bt:Image size="80" resid="Icon_chart_density_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_density</FunctionName></Action>
+                </Item>
+                <Item id="Item_violin">
+                  <Label resid="violin_Label" />
+                  <Supertip><Title resid="violin_Label" /><Description resid="violin_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_violin_16" />
+                    <bt:Image size="32" resid="Icon_chart_violin_32" />
+                    <bt:Image size="80" resid="Icon_chart_violin_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_violin</FunctionName></Action>
+                </Item>
+                <Item id="Item_density2d">
+                  <Label resid="density2d_Label" />
+                  <Supertip><Title resid="density2d_Label" /><Description resid="density2d_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_density2d_16" />
+                    <bt:Image size="32" resid="Icon_chart_density2d_32" />
+                    <bt:Image size="80" resid="Icon_chart_density2d_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_density2d</FunctionName></Action>
+                </Item>
+                <Item id="Item_bcg">
+                  <Label resid="bcg_Label" />
+                  <Supertip><Title resid="bcg_Label" /><Description resid="bcg_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_bcg_16" />
+                    <bt:Image size="32" resid="Icon_chart_bcg_32" />
+                    <bt:Image size="80" resid="Icon_chart_bcg_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_bcg</FunctionName></Action>
+                </Item>
+                <Item id="Item_beeswarm">
+                  <Label resid="beeswarm_Label" />
+                  <Supertip><Title resid="beeswarm_Label" /><Description resid="beeswarm_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_beeswarm_16" />
+                    <bt:Image size="32" resid="Icon_chart_beeswarm_32" />
+                    <bt:Image size="80" resid="Icon_chart_beeswarm_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_beeswarm</FunctionName></Action>
+                </Item>
+                <Item id="Item_scatter3d">
+                  <Label resid="scatter3d_Label" />
+                  <Supertip><Title resid="scatter3d_Label" /><Description resid="scatter3d_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_scatter3d_16" />
+                    <bt:Image size="32" resid="Icon_chart_scatter3d_32" />
+                    <bt:Image size="80" resid="Icon_chart_scatter3d_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_scatter3d</FunctionName></Action>
+                </Item>
+                <Item id="Item_surface">
+                  <Label resid="surface_Label" />
+                  <Supertip><Title resid="surface_Label" /><Description resid="surface_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_surface_16" />
+                    <bt:Image size="32" resid="Icon_chart_surface_32" />
+                    <bt:Image size="80" resid="Icon_chart_surface_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_surface</FunctionName></Action>
+                </Item>
+                <Item id="Item_stream">
+                  <Label resid="stream_Label" />
+                  <Supertip><Title resid="stream_Label" /><Description resid="stream_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_stream_16" />
+                    <bt:Image size="32" resid="Icon_chart_stream_32" />
+                    <bt:Image size="80" resid="Icon_chart_stream_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_stream</FunctionName></Action>
+                </Item>
+                <Item id="Item_pca">
+                  <Label resid="pca_Label" />
+                  <Supertip><Title resid="pca_Label" /><Description resid="pca_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pca_16" />
+                    <bt:Image size="32" resid="Icon_chart_pca_32" />
+                    <bt:Image size="80" resid="Icon_chart_pca_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_pca</FunctionName></Action>
+                </Item>
+                <Item id="Item_kmeans">
+                  <Label resid="kmeans_Label" />
+                  <Supertip><Title resid="kmeans_Label" /><Description resid="kmeans_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_kmeans_16" />
+                    <bt:Image size="32" resid="Icon_chart_kmeans_32" />
+                    <bt:Image size="80" resid="Icon_chart_kmeans_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_kmeans</FunctionName></Action>
+                </Item>
+                <Item id="Item_dendrogram">
+                  <Label resid="dendrogram_Label" />
+                  <Supertip><Title resid="dendrogram_Label" /><Description resid="dendrogram_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_dendrogram_16" />
+                    <bt:Image size="32" resid="Icon_chart_dendrogram_32" />
+                    <bt:Image size="80" resid="Icon_chart_dendrogram_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_dendrogram</FunctionName></Action>
+                </Item>
+                <Item id="Item_elbow">
+                  <Label resid="elbow_Label" />
+                  <Supertip><Title resid="elbow_Label" /><Description resid="elbow_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_elbow_16" />
+                    <bt:Image size="32" resid="Icon_chart_elbow_32" />
+                    <bt:Image size="80" resid="Icon_chart_elbow_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_elbow</FunctionName></Action>
+                </Item>
+                <Item id="Item_silhouette">
+                  <Label resid="silhouette_Label" />
+                  <Supertip><Title resid="silhouette_Label" /><Description resid="silhouette_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_silhouette_16" />
+                    <bt:Image size="32" resid="Icon_chart_silhouette_32" />
+                    <bt:Image size="80" resid="Icon_chart_silhouette_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_silhouette</FunctionName></Action>
+                </Item>
+                <Item id="Item_gmm">
+                  <Label resid="gmm_Label" />
+                  <Supertip><Title resid="gmm_Label" /><Description resid="gmm_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_gmm_16" />
+                    <bt:Image size="32" resid="Icon_chart_gmm_32" />
+                    <bt:Image size="80" resid="Icon_chart_gmm_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_gmm</FunctionName></Action>
+                </Item>
+                <Item id="Item_pam">
+                  <Label resid="pam_Label" />
+                  <Supertip><Title resid="pam_Label" /><Description resid="pam_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pam_16" />
+                    <bt:Image size="32" resid="Icon_chart_pam_32" />
+                    <bt:Image size="80" resid="Icon_chart_pam_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_pam</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_corr">
+                  <Label resid="echarts_corr_Label" />
+                  <Supertip><Title resid="echarts_corr_Label" /><Description resid="echarts_corr_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_corr_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_corr_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_corr_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_corr</FunctionName></Action>
+                </Item>
+                <Item id="Item_corr_signif">
+                  <Label resid="corr_signif_Label" />
+                  <Supertip><Title resid="corr_signif_Label" /><Description resid="corr_signif_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_corr_signif_16" />
+                    <bt:Image size="32" resid="Icon_chart_corr_signif_32" />
+                    <bt:Image size="80" resid="Icon_chart_corr_signif_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_corr_signif</FunctionName></Action>
+                </Item>
+                <Item id="Item_corr_ci">
+                  <Label resid="corr_ci_Label" />
+                  <Supertip><Title resid="corr_ci_Label" /><Description resid="corr_ci_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_corr_ci_16" />
+                    <bt:Image size="32" resid="Icon_chart_corr_ci_32" />
+                    <bt:Image size="80" resid="Icon_chart_corr_ci_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_corr_ci</FunctionName></Action>
+                </Item>
+                <Item id="Item_mantel_test">
+                  <Label resid="mantel_test_Label" />
+                  <Supertip><Title resid="mantel_test_Label" /><Description resid="mantel_test_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_mantel_test_16" />
+                    <bt:Image size="32" resid="Icon_chart_mantel_test_32" />
+                    <bt:Image size="80" resid="Icon_chart_mantel_test_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_mantel_test</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_corr_stats">
+                  <Label resid="echarts_corr_stats_Label" />
+                  <Supertip><Title resid="echarts_corr_stats_Label" /><Description resid="echarts_corr_stats_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_corr_stats_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_corr_stats_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_corr_stats_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_corr_stats</FunctionName></Action>
+                </Item>
+                <Item id="Item_fcm">
+                  <Label resid="fcm_Label" />
+                  <Supertip><Title resid="fcm_Label" /><Description resid="fcm_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_fcm_16" />
+                    <bt:Image size="32" resid="Icon_chart_fcm_32" />
+                    <bt:Image size="80" resid="Icon_chart_fcm_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_fcm</FunctionName></Action>
+                </Item>
+                <Item id="Item_gap_stat">
+                  <Label resid="gap_stat_Label" />
+                  <Supertip><Title resid="gap_stat_Label" /><Description resid="gap_stat_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_gap_stat_16" />
+                    <bt:Image size="32" resid="Icon_chart_gap_stat_32" />
+                    <bt:Image size="80" resid="Icon_chart_gap_stat_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_gap_stat</FunctionName></Action>
+                </Item>
+                <Item id="Item_splom">
+                  <Label resid="splom_Label" />
+                  <Supertip><Title resid="splom_Label" /><Description resid="splom_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_splom_16" />
+                    <bt:Image size="32" resid="Icon_chart_splom_32" />
+                    <bt:Image size="80" resid="Icon_chart_splom_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_splom</FunctionName></Action>
+                </Item>
+                <Item id="Item_pca_biplot">
+                  <Label resid="pca_biplot_Label" />
+                  <Supertip><Title resid="pca_biplot_Label" /><Description resid="pca_biplot_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pca_biplot_16" />
+                    <bt:Image size="32" resid="Icon_chart_pca_biplot_32" />
+                    <bt:Image size="80" resid="Icon_chart_pca_biplot_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_pca_biplot</FunctionName></Action>
+                </Item>
+                <Item id="Item_tsne">
+                  <Label resid="tsne_Label" />
+                  <Supertip><Title resid="tsne_Label" /><Description resid="tsne_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_tsne_16" />
+                    <bt:Image size="32" resid="Icon_chart_tsne_32" />
+                    <bt:Image size="80" resid="Icon_chart_tsne_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_tsne</FunctionName></Action>
+                </Item>
+                <Item id="Item_bic_aic">
+                  <Label resid="bic_aic_Label" />
+                  <Supertip><Title resid="bic_aic_Label" /><Description resid="bic_aic_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_bic_aic_16" />
+                    <bt:Image size="32" resid="Icon_chart_bic_aic_32" />
+                    <bt:Image size="80" resid="Icon_chart_bic_aic_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_bic_aic</FunctionName></Action>
+                </Item>
+                <Item id="Item_dbscan">
+                  <Label resid="dbscan_Label" />
+                  <Supertip><Title resid="dbscan_Label" /><Description resid="dbscan_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_dbscan_16" />
+                    <bt:Image size="32" resid="Icon_chart_dbscan_32" />
+                    <bt:Image size="80" resid="Icon_chart_dbscan_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_dbscan</FunctionName></Action>
+                </Item>
+                <Item id="Item_mean_shift">
+                  <Label resid="mean_shift_Label" />
+                  <Supertip><Title resid="mean_shift_Label" /><Description resid="mean_shift_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_mean_shift_16" />
+                    <bt:Image size="32" resid="Icon_chart_mean_shift_32" />
+                    <bt:Image size="80" resid="Icon_chart_mean_shift_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_mean_shift</FunctionName></Action>
+                </Item>
+                <Item id="Item_qq_plot">
+                  <Label resid="qq_plot_Label" />
+                  <Supertip><Title resid="qq_plot_Label" /><Description resid="qq_plot_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_qq_plot_16" />
+                    <bt:Image size="32" resid="Icon_chart_qq_plot_32" />
+                    <bt:Image size="80" resid="Icon_chart_qq_plot_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_qq_plot</FunctionName></Action>
+                </Item>
+                <Item id="Item_pp_plot">
+                  <Label resid="pp_plot_Label" />
+                  <Supertip><Title resid="pp_plot_Label" /><Description resid="pp_plot_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_pp_plot_16" />
+                    <bt:Image size="32" resid="Icon_chart_pp_plot_32" />
+                    <bt:Image size="80" resid="Icon_chart_pp_plot_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_pp_plot</FunctionName></Action>
+                </Item>
+                <Item id="Item_ecdf">
+                  <Label resid="ecdf_Label" />
+                  <Supertip><Title resid="ecdf_Label" /><Description resid="ecdf_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_ecdf_16" />
+                    <bt:Image size="32" resid="Icon_chart_ecdf_32" />
+                    <bt:Image size="80" resid="Icon_chart_ecdf_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_ecdf</FunctionName></Action>
+                </Item>
+                <Item id="Item_prob_dist">
+                  <Label resid="prob_dist_Label" />
+                  <Supertip><Title resid="prob_dist_Label" /><Description resid="prob_dist_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_prob_dist_16" />
+                    <bt:Image size="32" resid="Icon_chart_prob_dist_32" />
+                    <bt:Image size="80" resid="Icon_chart_prob_dist_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_prob_dist</FunctionName></Action>
+                </Item>
+                <Item id="Item_run_chart">
+                  <Label resid="run_chart_Label" />
+                  <Supertip><Title resid="run_chart_Label" /><Description resid="run_chart_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_run_chart_16" />
+                    <bt:Image size="32" resid="Icon_chart_run_chart_32" />
+                    <bt:Image size="80" resid="Icon_chart_run_chart_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_run_chart</FunctionName></Action>
+                </Item>
+                <Item id="Item_xmr_chart">
+                  <Label resid="xmr_chart_Label" />
+                  <Supertip><Title resid="xmr_chart_Label" /><Description resid="xmr_chart_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_xmr_chart_16" />
+                    <bt:Image size="32" resid="Icon_chart_xmr_chart_32" />
+                    <bt:Image size="80" resid="Icon_chart_xmr_chart_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_xmr_chart</FunctionName></Action>
+                </Item>
+                <Item id="Item_xbar_r_chart">
+                  <Label resid="xbar_r_chart_Label" />
+                  <Supertip><Title resid="xbar_r_chart_Label" /><Description resid="xbar_r_chart_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_xbar_r_chart_16" />
+                    <bt:Image size="32" resid="Icon_chart_xbar_r_chart_32" />
+                    <bt:Image size="80" resid="Icon_chart_xbar_r_chart_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_xbar_r_chart</FunctionName></Action>
+                </Item>
+                <Item id="Item_capability">
+                  <Label resid="capability_Label" />
+                  <Supertip><Title resid="capability_Label" /><Description resid="capability_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_capability_16" />
+                    <bt:Image size="32" resid="Icon_chart_capability_32" />
+                    <bt:Image size="80" resid="Icon_chart_capability_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_capability</FunctionName></Action>
+                </Item>
+                <Item id="Item_ridgeline">
+                  <Label resid="ridgeline_Label" />
+                  <Supertip><Title resid="ridgeline_Label" /><Description resid="ridgeline_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_ridgeline_16" />
+                    <bt:Image size="32" resid="Icon_chart_ridgeline_32" />
+                    <bt:Image size="80" resid="Icon_chart_ridgeline_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_ridgeline</FunctionName></Action>
+                </Item>
+                <Item id="Item_parallel_coords">
+                  <Label resid="parallel_coords_Label" />
+                  <Supertip><Title resid="parallel_coords_Label" /><Description resid="parallel_coords_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_parallel_coords_16" />
+                    <bt:Image size="32" resid="Icon_chart_parallel_coords_32" />
+                    <bt:Image size="80" resid="Icon_chart_parallel_coords_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_parallel_coords</FunctionName></Action>
+                </Item>
+                <Item id="Item_dumbbell">
+                  <Label resid="dumbbell_Label" />
+                  <Supertip><Title resid="dumbbell_Label" /><Description resid="dumbbell_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_dumbbell_16" />
+                    <bt:Image size="32" resid="Icon_chart_dumbbell_32" />
+                    <bt:Image size="80" resid="Icon_chart_dumbbell_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_dumbbell</FunctionName></Action>
+                </Item>
+                <Item id="Item_lorenz">
+                  <Label resid="lorenz_Label" />
+                  <Supertip><Title resid="lorenz_Label" /><Description resid="lorenz_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_lorenz_16" />
+                    <bt:Image size="32" resid="Icon_chart_lorenz_32" />
+                    <bt:Image size="80" resid="Icon_chart_lorenz_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_lorenz</FunctionName></Action>
+                </Item>
+                <Item id="Item_marginal_scatter">
+                  <Label resid="marginal_scatter_Label" />
+                  <Supertip><Title resid="marginal_scatter_Label" /><Description resid="marginal_scatter_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_marginal_scatter_16" />
+                    <bt:Image size="32" resid="Icon_chart_marginal_scatter_32" />
+                    <bt:Image size="80" resid="Icon_chart_marginal_scatter_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_marginal_scatter</FunctionName></Action>
+                </Item>
+                <Item id="Item_hexbin">
+                  <Label resid="hexbin_Label" />
+                  <Supertip><Title resid="hexbin_Label" /><Description resid="hexbin_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_hexbin_16" />
+                    <bt:Image size="32" resid="Icon_chart_hexbin_32" />
+                    <bt:Image size="80" resid="Icon_chart_hexbin_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_hexbin</FunctionName></Action>
+                </Item>
+                <Item id="Item_contour_density">
+                  <Label resid="contour_density_Label" />
+                  <Supertip><Title resid="contour_density_Label" /><Description resid="contour_density_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_contour_density_16" />
+                    <bt:Image size="32" resid="Icon_chart_contour_density_32" />
+                    <bt:Image size="80" resid="Icon_chart_contour_density_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_contour_density</FunctionName></Action>
+                </Item>
+                <Item id="Item_roc_curve">
+                  <Label resid="roc_curve_Label" />
+                  <Supertip><Title resid="roc_curve_Label" /><Description resid="roc_curve_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_roc_curve_16" />
+                    <bt:Image size="32" resid="Icon_chart_roc_curve_32" />
+                    <bt:Image size="80" resid="Icon_chart_roc_curve_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_roc_curve</FunctionName></Action>
+                </Item>
+                <Item id="Item_forest_plot">
+                  <Label resid="forest_plot_Label" />
+                  <Supertip><Title resid="forest_plot_Label" /><Description resid="forest_plot_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_forest_plot_16" />
+                    <bt:Image size="32" resid="Icon_chart_forest_plot_32" />
+                    <bt:Image size="80" resid="Icon_chart_forest_plot_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_forest_plot</FunctionName></Action>
+                </Item>
+                  </Items>
+                </Control>
+              </Group>
+
+              <!-- ============ 组 5：交互图表（对标 EasyShu 动态交互 ECharts，打开面板展示） ============ -->
+              <Group id="G_Interact">
+                <Label resid="G_Interact_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                                <Control xsi:type="Menu" id="Menu_Interact">
+                  <Label resid="G_Interact_Label" />
+                  <Supertip>
+                    <Title resid="G_Interact_Label" />
+                    <Description resid="G_Interact_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_bar_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_bar_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_bar_80" />
+                  </Icon>
+                  <Items>
+                <Item id="Item_echarts_bar">
+                  <Label resid="echarts_bar_Label" />
+                  <Supertip><Title resid="echarts_bar_Label" /><Description resid="echarts_bar_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_bar_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_bar_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_bar_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_bar</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_line">
+                  <Label resid="echarts_line_Label" />
+                  <Supertip><Title resid="echarts_line_Label" /><Description resid="echarts_line_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_line_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_line_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_line_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_line</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_pie">
+                  <Label resid="echarts_pie_Label" />
+                  <Supertip><Title resid="echarts_pie_Label" /><Description resid="echarts_pie_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_pie_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_pie_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_pie_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_pie</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_radar">
+                  <Label resid="echarts_radar_Label" />
+                  <Supertip><Title resid="echarts_radar_Label" /><Description resid="echarts_radar_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_radar_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_radar_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_radar_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_radar</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_gauge">
+                  <Label resid="echarts_gauge_Label" />
+                  <Supertip><Title resid="echarts_gauge_Label" /><Description resid="echarts_gauge_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_gauge_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_gauge_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_gauge_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_gauge</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_sankey">
+                  <Label resid="echarts_sankey_Label" />
+                  <Supertip><Title resid="echarts_sankey_Label" /><Description resid="echarts_sankey_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_sankey_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_sankey_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_sankey_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_sankey</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_map">
+                  <Label resid="echarts_map_Label" />
+                  <Supertip><Title resid="echarts_map_Label" /><Description resid="echarts_map_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_map_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_map_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_map_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_map</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_rose">
+                  <Label resid="echarts_rose_Label" />
+                  <Supertip><Title resid="echarts_rose_Label" /><Description resid="echarts_rose_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_rose_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_rose_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_rose_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_rose</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_graph">
+                  <Label resid="echarts_graph_Label" />
+                  <Supertip><Title resid="echarts_graph_Label" /><Description resid="echarts_graph_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_graph_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_graph_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_graph_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_graph</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_combo">
+                  <Label resid="echarts_combo_Label" />
+                  <Supertip><Title resid="echarts_combo_Label" /><Description resid="echarts_combo_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_combo_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_combo_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_combo_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_combo</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_sunburst">
+                  <Label resid="echarts_sunburst_Label" />
+                  <Supertip><Title resid="echarts_sunburst_Label" /><Description resid="echarts_sunburst_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_sunburst_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_sunburst_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_sunburst_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_sunburst</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_scatter">
+                  <Label resid="echarts_scatter_Label" />
+                  <Supertip><Title resid="echarts_scatter_Label" /><Description resid="echarts_scatter_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_scatter_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_scatter_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_scatter_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_scatter</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_treemap">
+                  <Label resid="echarts_treemap_Label" />
+                  <Supertip><Title resid="echarts_treemap_Label" /><Description resid="echarts_treemap_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_treemap_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_treemap_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_treemap_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_treemap</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_candlestick">
+                  <Label resid="echarts_candlestick_Label" />
+                  <Supertip><Title resid="echarts_candlestick_Label" /><Description resid="echarts_candlestick_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_candlestick_16" />
+                    <bt:Image size="32" resid="Icon_candlestick_32" />
+                    <bt:Image size="80" resid="Icon_candlestick_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_candlestick</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_calendar">
+                  <Label resid="echarts_calendar_Label" />
+                  <Supertip><Title resid="echarts_calendar_Label" /><Description resid="echarts_calendar_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_calendar_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_calendar_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_calendar_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_calendar</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_funnel">
+                  <Label resid="echarts_funnel_Label" />
+                  <Supertip><Title resid="echarts_funnel_Label" /><Description resid="echarts_funnel_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_funnel_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_funnel_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_funnel_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_funnel</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_boxplot">
+                  <Label resid="echarts_boxplot_Label" />
+                  <Supertip><Title resid="echarts_boxplot_Label" /><Description resid="echarts_boxplot_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_boxplot_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_boxplot_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_boxplot_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_boxplot</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_heatmap">
+                  <Label resid="echarts_heatmap_Label" />
+                  <Supertip><Title resid="echarts_heatmap_Label" /><Description resid="echarts_heatmap_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_heatmap_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_heatmap_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_heatmap_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_heatmap</FunctionName></Action>
+                </Item>
+                <Item id="Item_milestone">
+                  <Label resid="milestone_Label" />
+                  <Supertip><Title resid="milestone_Label" /><Description resid="milestone_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_milestone_16" />
+                    <bt:Image size="32" resid="Icon_chart_milestone_32" />
+                    <bt:Image size="80" resid="Icon_chart_milestone_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_milestone</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_chord">
+                  <Label resid="echarts_chord_Label" />
+                  <Supertip><Title resid="echarts_chord_Label" /><Description resid="echarts_chord_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_chord_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_chord_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_chord_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_chord</FunctionName></Action>
+                </Item>
+                <Item id="Item_themeriver">
+                  <Label resid="themeriver_Label" />
+                  <Supertip><Title resid="themeriver_Label" /><Description resid="themeriver_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_themeriver_16" />
+                    <bt:Image size="32" resid="Icon_chart_themeriver_32" />
+                    <bt:Image size="80" resid="Icon_chart_themeriver_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_themeriver</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_truncated">
+                  <Label resid="echarts_truncated_Label" />
+                  <Supertip><Title resid="echarts_truncated_Label" /><Description resid="echarts_truncated_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_truncated_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_truncated_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_truncated_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_truncated</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_truncated_barh">
+                  <Label resid="echarts_truncated_barh_Label" />
+                  <Supertip><Title resid="echarts_truncated_barh_Label" /><Description resid="echarts_truncated_barh_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_truncated_barh_16" />
+                    <bt:Image size="32" resid="Icon_truncated_barh_32" />
+                    <bt:Image size="80" resid="Icon_truncated_barh_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_truncated_barh</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_stack_guide">
+                  <Label resid="echarts_stack_guide_Label" />
+                  <Supertip><Title resid="echarts_stack_guide_Label" /><Description resid="echarts_stack_guide_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_stack_guide_16" />
+                    <bt:Image size="32" resid="Icon_stack_guide_32" />
+                    <bt:Image size="80" resid="Icon_stack_guide_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_stack_guide</FunctionName></Action>
+                </Item>
+                  </Items>
+                </Control>
+              </Group>
+
+              <!-- ============ 地图（对标 EasyShu 地图） ============ -->
+              <Group id="G_Maps">
+                <Label resid="G_Maps_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                <Control xsi:type="Menu" id="Menu_G_Maps">
+                  <Label resid="G_Maps_Label" />
+                  <Supertip>
+                    <Title resid="G_Maps_Label" />
+                    <Description resid="G_Maps_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_map_bubble_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_map_bubble_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_map_bubble_80" />
+                  </Icon>
+                  <Items>
+                <Item id="Item_echarts_map_bubble">
+                  <Label resid="echarts_map_bubble_Label" />
+                  <Supertip><Title resid="echarts_map_bubble_Label" /><Description resid="echarts_map_bubble_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_map_bubble_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_map_bubble_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_map_bubble_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_map_bubble</FunctionName></Action>
+                </Item>
+                <Item id="Item_echarts_map_heat">
+                  <Label resid="echarts_map_heat_Label" />
+                  <Supertip><Title resid="echarts_map_heat_Label" /><Description resid="echarts_map_heat_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_echarts_map_heat_16" />
+                    <bt:Image size="32" resid="Icon_chart_echarts_map_heat_32" />
+                    <bt:Image size="80" resid="Icon_chart_echarts_map_heat_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_echarts_map_heat</FunctionName></Action>
+                </Item>
+                  </Items>
+                </Control>
+              </Group>
+              <!-- ============ 卡片仪表（对标 EasyShu 卡片仪表） ============ -->
+              <Group id="G_Kpi">
+                <Label resid="G_Kpi_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                <Control xsi:type="Menu" id="Menu_G_Kpi">
+                  <Label resid="G_Kpi_Label" />
+                  <Supertip>
+                    <Title resid="G_Kpi_Label" />
+                    <Description resid="G_Kpi_Desc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_kpi_card_16" />
+                    <bt:Image size="32" resid="Icon_chart_kpi_card_32" />
+                    <bt:Image size="80" resid="Icon_chart_kpi_card_80" />
+                  </Icon>
+                  <Items>
+                <Item id="Item_kpi_card">
+                  <Label resid="kpi_card_Label" />
+                  <Supertip><Title resid="kpi_card_Label" /><Description resid="kpi_card_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_kpi_card_16" />
+                    <bt:Image size="32" resid="Icon_chart_kpi_card_32" />
+                    <bt:Image size="80" resid="Icon_chart_kpi_card_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_kpi_card</FunctionName></Action>
+                </Item>
+                <Item id="Item_kpi_cards">
+                  <Label resid="kpi_cards_Label" />
+                  <Supertip><Title resid="kpi_cards_Label" /><Description resid="kpi_cards_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_kpi_cards_16" />
+                    <bt:Image size="32" resid="Icon_chart_kpi_cards_32" />
+                    <bt:Image size="80" resid="Icon_chart_kpi_cards_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_kpi_cards</FunctionName></Action>
+                </Item>
+                <Item id="Item_gauge_mpl">
+                  <Label resid="gauge_mpl_Label" />
+                  <Supertip><Title resid="gauge_mpl_Label" /><Description resid="gauge_mpl_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_gauge_mpl_16" />
+                    <bt:Image size="32" resid="Icon_chart_gauge_mpl_32" />
+                    <bt:Image size="80" resid="Icon_chart_gauge_mpl_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_gauge_mpl</FunctionName></Action>
+                </Item>
+                  </Items>
+                </Control>
+              </Group>
+              <!-- ============ 组 6：多图神器（对标 EasyShu 辅助技能-多图神器 + Power BI small multiples） ============ -->
+
+
+              <!-- ============ 组 7：辅助（对标 EasyShu 图表辅助 + 配色服务 14 主题） ============ -->
+              <Group id="G_Data">
+                <Label resid="G_Data_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon_transformData_16" />
+                  <bt:Image size="32" resid="Icon_transformData_32" />
+                  <bt:Image size="80" resid="Icon_transformData_80" />
+                </Icon>
+                <Control xsi:type="Button" id="Ctl_transform">
+                  <Label resid="transform_Label" />
+                  <Supertip><Title resid="transform_Label" /><Description resid="transform_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_transformData_16" />
+                    <bt:Image size="32" resid="Icon_transformData_32" />
+                    <bt:Image size="80" resid="Icon_transformData_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>transformData</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_edit_data_area">
+                  <Label resid="edit_data_area_Label" />
+                  <Supertip><Title resid="edit_data_area_Label" /><Description resid="edit_data_area_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_updateChartFromDataArea_16" />
+                    <bt:Image size="32" resid="Icon_updateChartFromDataArea_32" />
+                    <bt:Image size="80" resid="Icon_updateChartFromDataArea_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>updateChartFromDataArea</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_refresh_chart">
+                  <Label resid="refresh_chart_Label" />
+                  <Supertip><Title resid="refresh_chart_Label" /><Description resid="refresh_chart_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_refreshChart_16" />
+                    <bt:Image size="32" resid="Icon_refreshChart_32" />
+                    <bt:Image size="80" resid="Icon_refreshChart_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>refreshChart</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_samples">
+                  <Label resid="samples_Label" />
+                  <Supertip><Title resid="samples_Label" /><Description resid="samples_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_samples_16" />
+                    <bt:Image size="32" resid="Icon_samples_32" />
+                    <bt:Image size="80" resid="Icon_samples_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openSamples</FunctionName></Action>
+                </Control>
+              </Group>
+
+<Group id="G_Export">
+                <Label resid="G_Export_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon_exportHtmlCmd_16" />
+                  <bt:Image size="32" resid="Icon_exportHtmlCmd_32" />
+                  <bt:Image size="80" resid="Icon_exportHtmlCmd_80" />
+                </Icon>
+                <Control xsi:type="Button" id="Ctl_export_png">
+                  <Label resid="export_png_Label" />
+                  <Supertip><Title resid="export_png_Label" /><Description resid="export_png_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_exportPng_16" />
+                    <bt:Image size="32" resid="Icon_exportPng_32" />
+                    <bt:Image size="80" resid="Icon_exportPng_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>exportPng</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_export_html">
+                  <Label resid="export_html_Label" />
+                  <Supertip><Title resid="export_html_Label" /><Description resid="export_html_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_exportHtmlCmd_16" />
+                    <bt:Image size="32" resid="Icon_exportHtmlCmd_32" />
+                    <bt:Image size="80" resid="Icon_exportHtmlCmd_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>exportHtmlCmd</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_dashboard">
+                  <Label resid="dashboard_Label" />
+                  <Supertip><Title resid="dashboard_Label" /><Description resid="dashboard_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_dashboardCmd_16" />
+                    <bt:Image size="32" resid="Icon_dashboardCmd_32" />
+                    <bt:Image size="80" resid="Icon_dashboardCmd_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>dashboardCmd</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_insert_excel">
+                  <Label resid="insert_excel_Label" />
+                  <Supertip><Title resid="insert_excel_Label" /><Description resid="insert_excel_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_insertExcel_16" />
+                    <bt:Image size="32" resid="Icon_insertExcel_32" />
+                    <bt:Image size="80" resid="Icon_insertExcel_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>insertExcel</FunctionName></Action>
+                </Control>
+              </Group>
+
+<Group id="G_Style">
+                <Label resid="G_Style_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon_setTheme_ggplot2_16" />
+                  <bt:Image size="32" resid="Icon_setTheme_ggplot2_32" />
+                  <bt:Image size="80" resid="Icon_setTheme_ggplot2_80" />
+                </Icon>
+                <Control xsi:type="Menu" id="ThemeMenu">
+                  <Label resid="ThemeMenu_Label" />
+                  <Supertip><Title resid="ThemeMenu_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_ggplot2_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_ggplot2_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_ggplot2_80" />
+                  </Icon>
+                  <Items>
+                    <Item id="Theme_ggplot2"><Label resid="theme_ggplot2_Label" /><Supertip><Title resid="theme_ggplot2_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_ggplot2_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_ggplot2_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_ggplot2_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_ggplot2</FunctionName></Action></Item>
+                    <Item id="Theme_Set1"><Label resid="theme_Set1_Label" /><Supertip><Title resid="theme_Set1_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_Set1_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_Set1_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_Set1_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_Set1</FunctionName></Action></Item>
+                    <Item id="Theme_Set2"><Label resid="theme_Set2_Label" /><Supertip><Title resid="theme_Set2_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_Set2_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_Set2_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_Set2_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_Set2</FunctionName></Action></Item>
+                    <Item id="Theme_Set3"><Label resid="theme_Set3_Label" /><Supertip><Title resid="theme_Set3_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_Set3_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_Set3_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_Set3_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_Set3</FunctionName></Action></Item>
+                    <Item id="Theme_Paired"><Label resid="theme_Paired_Label" /><Supertip><Title resid="theme_Paired_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_Paired_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_Paired_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_Paired_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_Paired</FunctionName></Action></Item>
+                    <Item id="Theme_Dark2"><Label resid="theme_Dark2_Label" /><Supertip><Title resid="theme_Dark2_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_Dark2_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_Dark2_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_Dark2_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_Dark2</FunctionName></Action></Item>
+                    <Item id="Theme_Accent"><Label resid="theme_Accent_Label" /><Supertip><Title resid="theme_Accent_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_Accent_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_Accent_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_Accent_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_Accent</FunctionName></Action></Item>
+                    <Item id="Theme_BusinessWeek1"><Label resid="theme_businessweek1_Label" /><Supertip><Title resid="theme_businessweek1_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_bz1_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_bz1_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_bz1_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_bz1</FunctionName></Action></Item>
+                    <Item id="Theme_BusinessWeek2"><Label resid="theme_businessweek2_Label" /><Supertip><Title resid="theme_businessweek2_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_bz2_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_bz2_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_bz2_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_bz2</FunctionName></Action></Item>
+                    <Item id="Theme_WSJ1"><Label resid="theme_wsj1_Label" /><Supertip><Title resid="theme_wsj1_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_hj1_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_hj1_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_hj1_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_hj1</FunctionName></Action></Item>
+                    <Item id="Theme_WSJ2"><Label resid="theme_wsj2_Label" /><Supertip><Title resid="theme_wsj2_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_hj2_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_hj2_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_hj2_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_hj2</FunctionName></Action></Item>
+                    <Item id="Theme_WSJ3"><Label resid="theme_wsj3_Label" /><Supertip><Title resid="theme_wsj3_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_hj3_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_hj3_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_hj3_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_hj3</FunctionName></Action></Item>
+                    <Item id="Theme_Economist1"><Label resid="theme_economist1_Label" /><Supertip><Title resid="theme_economist1_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_jjxr1_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_jjxr1_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_jjxr1_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_jjxr1</FunctionName></Action></Item>
+                    <Item id="Theme_Economist2"><Label resid="theme_economist2_Label" /><Supertip><Title resid="theme_economist2_Label" /><Description resid="ThemeMenu_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_setTheme_jjxr2_16" />
+                    <bt:Image size="32" resid="Icon_setTheme_jjxr2_32" />
+                    <bt:Image size="80" resid="Icon_setTheme_jjxr2_80" />
+                  </Icon><Action xsi:type="ExecuteFunction"><FunctionName>setTheme_jjxr2</FunctionName></Action></Item>
+                  </Items>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_color_picker">
+                  <Label resid="color_picker_Label" />
+                  <Supertip><Title resid="color_picker_Label" /><Description resid="color_picker_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_colorPicker_16" />
+                    <bt:Image size="32" resid="Icon_colorPicker_32" />
+                    <bt:Image size="80" resid="Icon_colorPicker_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>colorPicker</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_align_chart">
+                  <Label resid="align_chart_Label" />
+                  <Supertip><Title resid="align_chart_Label" /><Description resid="align_chart_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_alignChart_16" />
+                    <bt:Image size="32" resid="Icon_alignChart_32" />
+                    <bt:Image size="80" resid="Icon_alignChart_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>alignChart</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_chart_size">
+                  <Label resid="chart_size_Label" />
+                  <Supertip><Title resid="chart_size_Label" /><Description resid="chart_size_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chartSize_16" />
+                    <bt:Image size="32" resid="Icon_chartSize_32" />
+                    <bt:Image size="80" resid="Icon_chartSize_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chartSize</FunctionName></Action>
+                </Control>
+              </Group>
+
+<Group id="G_Manage">
+                <Label resid="G_Manage_Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon_clearCharts_16" />
+                  <bt:Image size="32" resid="Icon_clearCharts_32" />
+                  <bt:Image size="80" resid="Icon_clearCharts_80" />
+                </Icon>
+                <Control xsi:type="Button" id="Ctl_clear">
+                  <Label resid="clear_Label" />
+                  <Supertip><Title resid="clear_Label" /><Description resid="clear_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_clearCharts_16" />
+                    <bt:Image size="32" resid="Icon_clearCharts_32" />
+                    <bt:Image size="80" resid="Icon_clearCharts_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>clearCharts</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_edit_style">
+                  <Label resid="edit_style_Label" />
+                  <Supertip><Title resid="edit_style_Label" /><Description resid="edit_style_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_applyStyleToLastChart_16" />
+                    <bt:Image size="32" resid="Icon_applyStyleToLastChart_32" />
+                    <bt:Image size="80" resid="Icon_applyStyleToLastChart_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>applyStyleToLastChart</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_small_multiples">
+                  <Label resid="small_multiples_Label" />
+                  <Supertip><Title resid="small_multiples_Label" /><Description resid="small_multiples_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_chart_small_multiples_16" />
+                    <bt:Image size="32" resid="Icon_chart_small_multiples_32" />
+                    <bt:Image size="80" resid="Icon_chart_small_multiples_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>chart_small_multiples</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Ctl_interact">
+                  <Label resid="interact_Label" />
+                  <Supertip><Title resid="interact_Label" /><Description resid="interact_Desc" /></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon_interact_16" />
+                    <bt:Image size="32" resid="Icon_interact_32" />
+                    <bt:Image size="80" resid="Icon_interact_80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openInteract</FunctionName></Action>
+                </Control>
+              </Group>
+              <Label resid="TabLabel" />
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon16" DefaultValue="https://127.0.0.1:3141/assets/icon-16.png" />
+        <bt:Image id="Icon32" DefaultValue="https://127.0.0.1:3141/assets/icon-32.png" />
+        <bt:Image id="Icon80" DefaultValue="https://127.0.0.1:3141/assets/icon-80.png" />
+      
+        <bt:Image id="Icon_alignChart_16" DefaultValue="https://127.0.0.1:3141/assets/icons/alignChart_16.png" />
+        <bt:Image id="Icon_alignChart_32" DefaultValue="https://127.0.0.1:3141/assets/icons/alignChart_32.png" />
+        <bt:Image id="Icon_alignChart_80" DefaultValue="https://127.0.0.1:3141/assets/icons/alignChart_80.png" />
+        <bt:Image id="Icon_applyStyleToLastChart_16" DefaultValue="https://127.0.0.1:3141/assets/icons/applyStyleToLastChart_16.png" />
+        <bt:Image id="Icon_applyStyleToLastChart_32" DefaultValue="https://127.0.0.1:3141/assets/icons/applyStyleToLastChart_32.png" />
+        <bt:Image id="Icon_applyStyleToLastChart_80" DefaultValue="https://127.0.0.1:3141/assets/icons/applyStyleToLastChart_80.png" />
+        <bt:Image id="Icon_interact_16" DefaultValue="https://127.0.0.1:3141/assets/icons/interact_16.png" />
+        <bt:Image id="Icon_interact_32" DefaultValue="https://127.0.0.1:3141/assets/icons/interact_32.png" />
+        <bt:Image id="Icon_interact_80" DefaultValue="https://127.0.0.1:3141/assets/icons/interact_80.png" />
+        <bt:Image id="Icon_samples_16" DefaultValue="https://127.0.0.1:3141/assets/icons/samples_16.png" />
+        <bt:Image id="Icon_samples_32" DefaultValue="https://127.0.0.1:3141/assets/icons/samples_32.png" />
+        <bt:Image id="Icon_samples_80" DefaultValue="https://127.0.0.1:3141/assets/icons/samples_80.png" />
+        <bt:Image id="Icon_chartSize_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chartSize_16.png" />
+        <bt:Image id="Icon_chartSize_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chartSize_32.png" />
+        <bt:Image id="Icon_chartSize_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chartSize_80.png" />
+        <bt:Image id="Icon_chart_area_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_area_16.png" />
+        <bt:Image id="Icon_chart_area_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_area_32.png" />
+        <bt:Image id="Icon_chart_area_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_area_80.png" />
+        <bt:Image id="Icon_chart_bar_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bar_16.png" />
+        <bt:Image id="Icon_chart_bar_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bar_32.png" />
+        <bt:Image id="Icon_chart_bar_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bar_80.png" />
+        <bt:Image id="Icon_chart_bar3d_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bar3d_16.png" />
+        <bt:Image id="Icon_chart_bar3d_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bar3d_32.png" />
+        <bt:Image id="Icon_chart_bar3d_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bar3d_80.png" />
+        <bt:Image id="Icon_chart_barh_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_barh_16.png" />
+        <bt:Image id="Icon_chart_barh_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_barh_32.png" />
+        <bt:Image id="Icon_chart_barh_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_barh_80.png" />
+        <bt:Image id="Icon_chart_bcg_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bcg_16.png" />
+        <bt:Image id="Icon_chart_bcg_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bcg_32.png" />
+        <bt:Image id="Icon_chart_bcg_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bcg_80.png" />
+        <bt:Image id="Icon_chart_beeswarm_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_beeswarm_16.png" />
+        <bt:Image id="Icon_chart_beeswarm_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_beeswarm_32.png" />
+        <bt:Image id="Icon_chart_beeswarm_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_beeswarm_80.png" />
+        <bt:Image id="Icon_chart_bic_aic_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bic_aic_16.png" />
+        <bt:Image id="Icon_chart_bic_aic_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bic_aic_32.png" />
+        <bt:Image id="Icon_chart_bic_aic_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bic_aic_80.png" />
+        <bt:Image id="Icon_chart_box_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_box_16.png" />
+        <bt:Image id="Icon_chart_box_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_box_32.png" />
+        <bt:Image id="Icon_chart_box_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_box_80.png" />
+        <bt:Image id="Icon_chart_bubble_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bubble_16.png" />
+        <bt:Image id="Icon_chart_bubble_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bubble_32.png" />
+        <bt:Image id="Icon_chart_bubble_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bubble_80.png" />
+        <bt:Image id="Icon_chart_bullet_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bullet_16.png" />
+        <bt:Image id="Icon_chart_bullet_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bullet_32.png" />
+        <bt:Image id="Icon_chart_bullet_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_bullet_80.png" />
+        <bt:Image id="Icon_chart_butterfly_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_butterfly_16.png" />
+        <bt:Image id="Icon_chart_butterfly_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_butterfly_32.png" />
+        <bt:Image id="Icon_chart_butterfly_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_butterfly_80.png" />
+        <bt:Image id="Icon_chart_capability_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_capability_16.png" />
+        <bt:Image id="Icon_chart_capability_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_capability_32.png" />
+        <bt:Image id="Icon_chart_capability_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_capability_80.png" />
+        <bt:Image id="Icon_chart_combo_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_combo_16.png" />
+        <bt:Image id="Icon_chart_combo_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_combo_32.png" />
+        <bt:Image id="Icon_chart_combo_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_combo_80.png" />
+        <bt:Image id="Icon_chart_contour_density_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_contour_density_16.png" />
+        <bt:Image id="Icon_chart_contour_density_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_contour_density_32.png" />
+        <bt:Image id="Icon_chart_contour_density_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_contour_density_80.png" />
+        <bt:Image id="Icon_chart_corr_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_16.png" />
+        <bt:Image id="Icon_chart_corr_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_32.png" />
+        <bt:Image id="Icon_chart_corr_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_80.png" />
+        <bt:Image id="Icon_chart_corr_ci_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_ci_16.png" />
+        <bt:Image id="Icon_chart_corr_ci_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_ci_32.png" />
+        <bt:Image id="Icon_chart_corr_ci_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_ci_80.png" />
+        <bt:Image id="Icon_chart_corr_signif_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_signif_16.png" />
+        <bt:Image id="Icon_chart_corr_signif_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_signif_32.png" />
+        <bt:Image id="Icon_chart_corr_signif_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_corr_signif_80.png" />
+        <bt:Image id="Icon_chart_dbscan_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dbscan_16.png" />
+        <bt:Image id="Icon_chart_dbscan_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dbscan_32.png" />
+        <bt:Image id="Icon_chart_dbscan_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dbscan_80.png" />
+        <bt:Image id="Icon_chart_dendrogram_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dendrogram_16.png" />
+        <bt:Image id="Icon_chart_dendrogram_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dendrogram_32.png" />
+        <bt:Image id="Icon_chart_dendrogram_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dendrogram_80.png" />
+        <bt:Image id="Icon_chart_density_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_density_16.png" />
+        <bt:Image id="Icon_chart_density_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_density_32.png" />
+        <bt:Image id="Icon_chart_density_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_density_80.png" />
+        <bt:Image id="Icon_chart_density2d_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_density2d_16.png" />
+        <bt:Image id="Icon_chart_density2d_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_density2d_32.png" />
+        <bt:Image id="Icon_chart_density2d_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_density2d_80.png" />
+        <bt:Image id="Icon_chart_diverging_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_diverging_16.png" />
+        <bt:Image id="Icon_chart_diverging_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_diverging_32.png" />
+        <bt:Image id="Icon_chart_diverging_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_diverging_80.png" />
+        <bt:Image id="Icon_chart_donut_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_donut_16.png" />
+        <bt:Image id="Icon_chart_donut_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_donut_32.png" />
+        <bt:Image id="Icon_chart_donut_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_donut_80.png" />
+        <bt:Image id="Icon_chart_dumbbell_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dumbbell_16.png" />
+        <bt:Image id="Icon_chart_dumbbell_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dumbbell_32.png" />
+        <bt:Image id="Icon_chart_dumbbell_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_dumbbell_80.png" />
+        <bt:Image id="Icon_chart_ecdf_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_ecdf_16.png" />
+        <bt:Image id="Icon_chart_ecdf_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_ecdf_32.png" />
+        <bt:Image id="Icon_chart_ecdf_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_ecdf_80.png" />
+        <bt:Image id="Icon_chart_echarts_bar_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_bar_16.png" />
+        <bt:Image id="Icon_chart_echarts_bar_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_bar_32.png" />
+        <bt:Image id="Icon_chart_echarts_bar_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_bar_80.png" />
+        <bt:Image id="Icon_chart_echarts_boxplot_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_boxplot_16.png" />
+        <bt:Image id="Icon_chart_echarts_boxplot_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_boxplot_32.png" />
+        <bt:Image id="Icon_chart_echarts_boxplot_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_boxplot_80.png" />
+        <bt:Image id="Icon_chart_echarts_calendar_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_calendar_16.png" />
+        <bt:Image id="Icon_chart_echarts_calendar_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_calendar_32.png" />
+        <bt:Image id="Icon_chart_echarts_calendar_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_calendar_80.png" />
+        <bt:Image id="Icon_candlestick_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_candlestick_16.png" />
+        <bt:Image id="Icon_candlestick_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_candlestick_32.png" />
+        <bt:Image id="Icon_candlestick_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_candlestick_80.png" />
+        <bt:Image id="Icon_chart_echarts_chord_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_chord_16.png" />
+        <bt:Image id="Icon_chart_echarts_chord_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_chord_32.png" />
+        <bt:Image id="Icon_chart_echarts_chord_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_chord_80.png" />
+        <bt:Image id="Icon_circle_treemap_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_circle_treemap_16.png" />
+        <bt:Image id="Icon_circle_treemap_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_circle_treemap_32.png" />
+        <bt:Image id="Icon_circle_treemap_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_circle_treemap_80.png" />
+        <bt:Image id="Icon_chart_echarts_combo_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_combo_16.png" />
+        <bt:Image id="Icon_chart_echarts_combo_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_combo_32.png" />
+        <bt:Image id="Icon_chart_echarts_combo_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_combo_80.png" />
+        <bt:Image id="Icon_chart_echarts_corr_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_corr_16.png" />
+        <bt:Image id="Icon_chart_echarts_corr_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_corr_32.png" />
+        <bt:Image id="Icon_chart_echarts_corr_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_corr_80.png" />
+        <bt:Image id="Icon_chart_echarts_corr_stats_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_corr_stats_16.png" />
+        <bt:Image id="Icon_chart_echarts_corr_stats_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_corr_stats_32.png" />
+        <bt:Image id="Icon_chart_echarts_corr_stats_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_corr_stats_80.png" />
+        <bt:Image id="Icon_chart_echarts_funnel_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_funnel_16.png" />
+        <bt:Image id="Icon_chart_echarts_funnel_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_funnel_32.png" />
+        <bt:Image id="Icon_chart_echarts_funnel_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_funnel_80.png" />
+        <bt:Image id="Icon_chart_echarts_gauge_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_gauge_16.png" />
+        <bt:Image id="Icon_chart_echarts_gauge_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_gauge_32.png" />
+        <bt:Image id="Icon_chart_echarts_gauge_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_gauge_80.png" />
+        <bt:Image id="Icon_chart_echarts_graph_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_graph_16.png" />
+        <bt:Image id="Icon_chart_echarts_graph_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_graph_32.png" />
+        <bt:Image id="Icon_chart_echarts_graph_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_graph_80.png" />
+        <bt:Image id="Icon_chart_echarts_heatmap_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_heatmap_16.png" />
+        <bt:Image id="Icon_chart_echarts_heatmap_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_heatmap_32.png" />
+        <bt:Image id="Icon_chart_echarts_heatmap_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_heatmap_80.png" />
+        <bt:Image id="Icon_chart_echarts_line_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_line_16.png" />
+        <bt:Image id="Icon_chart_echarts_line_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_line_32.png" />
+        <bt:Image id="Icon_chart_echarts_line_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_line_80.png" />
+        <bt:Image id="Icon_chart_echarts_map_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_16.png" />
+        <bt:Image id="Icon_chart_echarts_map_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_32.png" />
+        <bt:Image id="Icon_chart_echarts_map_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_80.png" />
+        <bt:Image id="Icon_chart_echarts_map_bubble_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_bubble_16.png" />
+        <bt:Image id="Icon_chart_echarts_map_bubble_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_bubble_32.png" />
+        <bt:Image id="Icon_chart_echarts_map_bubble_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_bubble_80.png" />
+        <bt:Image id="Icon_chart_echarts_map_heat_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_heat_16.png" />
+        <bt:Image id="Icon_chart_echarts_map_heat_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_heat_32.png" />
+        <bt:Image id="Icon_chart_echarts_map_heat_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_map_heat_80.png" />
+        <bt:Image id="Icon_chart_echarts_pie_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_pie_16.png" />
+        <bt:Image id="Icon_chart_echarts_pie_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_pie_32.png" />
+        <bt:Image id="Icon_chart_echarts_pie_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_pie_80.png" />
+        <bt:Image id="Icon_chart_echarts_radar_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_radar_16.png" />
+        <bt:Image id="Icon_chart_echarts_radar_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_radar_32.png" />
+        <bt:Image id="Icon_chart_echarts_radar_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_radar_80.png" />
+        <bt:Image id="Icon_chart_echarts_rose_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_rose_16.png" />
+        <bt:Image id="Icon_chart_echarts_rose_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_rose_32.png" />
+        <bt:Image id="Icon_chart_echarts_rose_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_rose_80.png" />
+        <bt:Image id="Icon_chart_echarts_sankey_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_sankey_16.png" />
+        <bt:Image id="Icon_chart_echarts_sankey_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_sankey_32.png" />
+        <bt:Image id="Icon_chart_echarts_sankey_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_sankey_80.png" />
+        <bt:Image id="Icon_chart_echarts_scatter_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_scatter_16.png" />
+        <bt:Image id="Icon_chart_echarts_scatter_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_scatter_32.png" />
+        <bt:Image id="Icon_chart_echarts_scatter_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_scatter_80.png" />
+        <bt:Image id="Icon_stack_guide_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_stack_guide_16.png" />
+        <bt:Image id="Icon_stack_guide_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_stack_guide_32.png" />
+        <bt:Image id="Icon_stack_guide_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_stack_guide_80.png" />
+        <bt:Image id="Icon_chart_echarts_sunburst_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_sunburst_16.png" />
+        <bt:Image id="Icon_chart_echarts_sunburst_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_sunburst_32.png" />
+        <bt:Image id="Icon_chart_echarts_sunburst_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_sunburst_80.png" />
+        <bt:Image id="Icon_chart_echarts_treemap_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_treemap_16.png" />
+        <bt:Image id="Icon_chart_echarts_treemap_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_treemap_32.png" />
+        <bt:Image id="Icon_chart_echarts_treemap_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_treemap_80.png" />
+        <bt:Image id="Icon_chart_echarts_truncated_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_truncated_16.png" />
+        <bt:Image id="Icon_chart_echarts_truncated_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_truncated_32.png" />
+        <bt:Image id="Icon_chart_echarts_truncated_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_truncated_80.png" />
+        <bt:Image id="Icon_truncated_barh_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_truncated_barh_16.png" />
+        <bt:Image id="Icon_truncated_barh_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_truncated_barh_32.png" />
+        <bt:Image id="Icon_truncated_barh_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_echarts_truncated_barh_80.png" />
+        <bt:Image id="Icon_chart_elbow_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_elbow_16.png" />
+        <bt:Image id="Icon_chart_elbow_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_elbow_32.png" />
+        <bt:Image id="Icon_chart_elbow_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_elbow_80.png" />
+        <bt:Image id="Icon_chart_errorbar_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_errorbar_16.png" />
+        <bt:Image id="Icon_chart_errorbar_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_errorbar_32.png" />
+        <bt:Image id="Icon_chart_errorbar_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_errorbar_80.png" />
+        <bt:Image id="Icon_chart_fcm_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_fcm_16.png" />
+        <bt:Image id="Icon_chart_fcm_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_fcm_32.png" />
+        <bt:Image id="Icon_chart_fcm_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_fcm_80.png" />
+        <bt:Image id="Icon_chart_forest_plot_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_forest_plot_16.png" />
+        <bt:Image id="Icon_chart_forest_plot_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_forest_plot_32.png" />
+        <bt:Image id="Icon_chart_forest_plot_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_forest_plot_80.png" />
+        <bt:Image id="Icon_chart_funnel_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_funnel_16.png" />
+        <bt:Image id="Icon_chart_funnel_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_funnel_32.png" />
+        <bt:Image id="Icon_chart_funnel_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_funnel_80.png" />
+        <bt:Image id="Icon_chart_gantt_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gantt_16.png" />
+        <bt:Image id="Icon_chart_gantt_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gantt_32.png" />
+        <bt:Image id="Icon_chart_gantt_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gantt_80.png" />
+        <bt:Image id="Icon_chart_gap_stat_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gap_stat_16.png" />
+        <bt:Image id="Icon_chart_gap_stat_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gap_stat_32.png" />
+        <bt:Image id="Icon_chart_gap_stat_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gap_stat_80.png" />
+        <bt:Image id="Icon_chart_gauge_mpl_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gauge_mpl_16.png" />
+        <bt:Image id="Icon_chart_gauge_mpl_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gauge_mpl_32.png" />
+        <bt:Image id="Icon_chart_gauge_mpl_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gauge_mpl_80.png" />
+        <bt:Image id="Icon_chart_gmm_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gmm_16.png" />
+        <bt:Image id="Icon_chart_gmm_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gmm_32.png" />
+        <bt:Image id="Icon_chart_gmm_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_gmm_80.png" />
+        <bt:Image id="Icon_chart_heatmap_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_heatmap_16.png" />
+        <bt:Image id="Icon_chart_heatmap_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_heatmap_32.png" />
+        <bt:Image id="Icon_chart_heatmap_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_heatmap_80.png" />
+        <bt:Image id="Icon_chart_hexbin_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_hexbin_16.png" />
+        <bt:Image id="Icon_chart_hexbin_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_hexbin_32.png" />
+        <bt:Image id="Icon_chart_hexbin_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_hexbin_80.png" />
+        <bt:Image id="Icon_chart_hist_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_hist_16.png" />
+        <bt:Image id="Icon_chart_hist_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_hist_32.png" />
+        <bt:Image id="Icon_chart_hist_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_hist_80.png" />
+        <bt:Image id="Icon_chart_kmeans_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kmeans_16.png" />
+        <bt:Image id="Icon_chart_kmeans_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kmeans_32.png" />
+        <bt:Image id="Icon_chart_kmeans_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kmeans_80.png" />
+        <bt:Image id="Icon_chart_kpi_card_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kpi_card_16.png" />
+        <bt:Image id="Icon_chart_kpi_card_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kpi_card_32.png" />
+        <bt:Image id="Icon_chart_kpi_card_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kpi_card_80.png" />
+        <bt:Image id="Icon_chart_kpi_cards_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kpi_cards_16.png" />
+        <bt:Image id="Icon_chart_kpi_cards_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kpi_cards_32.png" />
+        <bt:Image id="Icon_chart_kpi_cards_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_kpi_cards_80.png" />
+        <bt:Image id="Icon_chart_line_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_line_16.png" />
+        <bt:Image id="Icon_chart_line_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_line_32.png" />
+        <bt:Image id="Icon_chart_line_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_line_80.png" />
+        <bt:Image id="Icon_chart_lollipop_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_lollipop_16.png" />
+        <bt:Image id="Icon_chart_lollipop_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_lollipop_32.png" />
+        <bt:Image id="Icon_chart_lollipop_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_lollipop_80.png" />
+        <bt:Image id="Icon_chart_lorenz_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_lorenz_16.png" />
+        <bt:Image id="Icon_chart_lorenz_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_lorenz_32.png" />
+        <bt:Image id="Icon_chart_lorenz_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_lorenz_80.png" />
+        <bt:Image id="Icon_chart_mantel_test_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mantel_test_16.png" />
+        <bt:Image id="Icon_chart_mantel_test_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mantel_test_32.png" />
+        <bt:Image id="Icon_chart_mantel_test_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mantel_test_80.png" />
+        <bt:Image id="Icon_chart_marginal_scatter_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_marginal_scatter_16.png" />
+        <bt:Image id="Icon_chart_marginal_scatter_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_marginal_scatter_32.png" />
+        <bt:Image id="Icon_chart_marginal_scatter_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_marginal_scatter_80.png" />
+        <bt:Image id="Icon_chart_mean_shift_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mean_shift_16.png" />
+        <bt:Image id="Icon_chart_mean_shift_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mean_shift_32.png" />
+        <bt:Image id="Icon_chart_mean_shift_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mean_shift_80.png" />
+        <bt:Image id="Icon_chart_milestone_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_milestone_16.png" />
+        <bt:Image id="Icon_chart_milestone_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_milestone_32.png" />
+        <bt:Image id="Icon_chart_milestone_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_milestone_80.png" />
+        <bt:Image id="Icon_chart_mosaic_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mosaic_16.png" />
+        <bt:Image id="Icon_chart_mosaic_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mosaic_32.png" />
+        <bt:Image id="Icon_chart_mosaic_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_mosaic_80.png" />
+        <bt:Image id="Icon_chart_pam_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pam_16.png" />
+        <bt:Image id="Icon_chart_pam_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pam_32.png" />
+        <bt:Image id="Icon_chart_pam_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pam_80.png" />
+        <bt:Image id="Icon_chart_parallel_coords_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_parallel_coords_16.png" />
+        <bt:Image id="Icon_chart_parallel_coords_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_parallel_coords_32.png" />
+        <bt:Image id="Icon_chart_parallel_coords_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_parallel_coords_80.png" />
+        <bt:Image id="Icon_chart_pareto_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pareto_16.png" />
+        <bt:Image id="Icon_chart_pareto_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pareto_32.png" />
+        <bt:Image id="Icon_chart_pareto_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pareto_80.png" />
+        <bt:Image id="Icon_chart_pca_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pca_16.png" />
+        <bt:Image id="Icon_chart_pca_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pca_32.png" />
+        <bt:Image id="Icon_chart_pca_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pca_80.png" />
+        <bt:Image id="Icon_chart_pca_biplot_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pca_biplot_16.png" />
+        <bt:Image id="Icon_chart_pca_biplot_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pca_biplot_32.png" />
+        <bt:Image id="Icon_chart_pca_biplot_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pca_biplot_80.png" />
+        <bt:Image id="Icon_chart_percent_stack_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_percent_stack_16.png" />
+        <bt:Image id="Icon_chart_percent_stack_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_percent_stack_32.png" />
+        <bt:Image id="Icon_chart_percent_stack_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_percent_stack_80.png" />
+        <bt:Image id="Icon_chart_percent_stack_area_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_percent_stack_area_16.png" />
+        <bt:Image id="Icon_chart_percent_stack_area_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_percent_stack_area_32.png" />
+        <bt:Image id="Icon_chart_percent_stack_area_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_percent_stack_area_80.png" />
+        <bt:Image id="Icon_chart_pie_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pie_16.png" />
+        <bt:Image id="Icon_chart_pie_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pie_32.png" />
+        <bt:Image id="Icon_chart_pie_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pie_80.png" />
+        <bt:Image id="Icon_chart_pp_plot_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pp_plot_16.png" />
+        <bt:Image id="Icon_chart_pp_plot_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pp_plot_32.png" />
+        <bt:Image id="Icon_chart_pp_plot_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pp_plot_80.png" />
+        <bt:Image id="Icon_chart_prob_dist_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_prob_dist_16.png" />
+        <bt:Image id="Icon_chart_prob_dist_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_prob_dist_32.png" />
+        <bt:Image id="Icon_chart_prob_dist_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_prob_dist_80.png" />
+        <bt:Image id="Icon_chart_pyramid_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pyramid_16.png" />
+        <bt:Image id="Icon_chart_pyramid_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pyramid_32.png" />
+        <bt:Image id="Icon_chart_pyramid_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_pyramid_80.png" />
+        <bt:Image id="Icon_chart_qq_plot_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_qq_plot_16.png" />
+        <bt:Image id="Icon_chart_qq_plot_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_qq_plot_32.png" />
+        <bt:Image id="Icon_chart_qq_plot_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_qq_plot_80.png" />
+        <bt:Image id="Icon_chart_radar_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_radar_16.png" />
+        <bt:Image id="Icon_chart_radar_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_radar_32.png" />
+        <bt:Image id="Icon_chart_radar_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_radar_80.png" />
+        <bt:Image id="Icon_chart_ridgeline_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_ridgeline_16.png" />
+        <bt:Image id="Icon_chart_ridgeline_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_ridgeline_32.png" />
+        <bt:Image id="Icon_chart_ridgeline_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_ridgeline_80.png" />
+        <bt:Image id="Icon_chart_roc_curve_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_roc_curve_16.png" />
+        <bt:Image id="Icon_chart_roc_curve_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_roc_curve_32.png" />
+        <bt:Image id="Icon_chart_roc_curve_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_roc_curve_80.png" />
+        <bt:Image id="Icon_chart_run_chart_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_run_chart_16.png" />
+        <bt:Image id="Icon_chart_run_chart_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_run_chart_32.png" />
+        <bt:Image id="Icon_chart_run_chart_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_run_chart_80.png" />
+        <bt:Image id="Icon_chart_scatter_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_scatter_16.png" />
+        <bt:Image id="Icon_chart_scatter_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_scatter_32.png" />
+        <bt:Image id="Icon_chart_scatter_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_scatter_80.png" />
+        <bt:Image id="Icon_chart_scatter3d_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_scatter3d_16.png" />
+        <bt:Image id="Icon_chart_scatter3d_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_scatter3d_32.png" />
+        <bt:Image id="Icon_chart_scatter3d_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_scatter3d_80.png" />
+        <bt:Image id="Icon_chart_silhouette_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_silhouette_16.png" />
+        <bt:Image id="Icon_chart_silhouette_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_silhouette_32.png" />
+        <bt:Image id="Icon_chart_silhouette_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_silhouette_80.png" />
+        <bt:Image id="Icon_chart_slope_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_slope_16.png" />
+        <bt:Image id="Icon_chart_slope_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_slope_32.png" />
+        <bt:Image id="Icon_chart_slope_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_slope_80.png" />
+        <bt:Image id="Icon_chart_small_multiples_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_small_multiples_16.png" />
+        <bt:Image id="Icon_chart_small_multiples_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_small_multiples_32.png" />
+        <bt:Image id="Icon_chart_small_multiples_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_small_multiples_80.png" />
+        <bt:Image id="Icon_chart_splom_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_splom_16.png" />
+        <bt:Image id="Icon_chart_splom_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_splom_32.png" />
+        <bt:Image id="Icon_chart_splom_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_splom_80.png" />
+        <bt:Image id="Icon_chart_stack_area_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stack_area_16.png" />
+        <bt:Image id="Icon_chart_stack_area_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stack_area_32.png" />
+        <bt:Image id="Icon_chart_stack_area_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stack_area_80.png" />
+        <bt:Image id="Icon_chart_stack_bar_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stack_bar_16.png" />
+        <bt:Image id="Icon_chart_stack_bar_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stack_bar_32.png" />
+        <bt:Image id="Icon_chart_stack_bar_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stack_bar_80.png" />
+        <bt:Image id="Icon_chart_stream_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stream_16.png" />
+        <bt:Image id="Icon_chart_stream_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stream_32.png" />
+        <bt:Image id="Icon_chart_stream_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_stream_80.png" />
+        <bt:Image id="Icon_chart_surface_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_surface_16.png" />
+        <bt:Image id="Icon_chart_surface_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_surface_32.png" />
+        <bt:Image id="Icon_chart_surface_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_surface_80.png" />
+        <bt:Image id="Icon_chart_themeriver_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_themeriver_16.png" />
+        <bt:Image id="Icon_chart_themeriver_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_themeriver_32.png" />
+        <bt:Image id="Icon_chart_themeriver_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_themeriver_80.png" />
+        <bt:Image id="Icon_chart_treemap_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_treemap_16.png" />
+        <bt:Image id="Icon_chart_treemap_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_treemap_32.png" />
+        <bt:Image id="Icon_chart_treemap_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_treemap_80.png" />
+        <bt:Image id="Icon_chart_tsne_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_tsne_16.png" />
+        <bt:Image id="Icon_chart_tsne_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_tsne_32.png" />
+        <bt:Image id="Icon_chart_tsne_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_tsne_80.png" />
+        <bt:Image id="Icon_chart_venn_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_venn_16.png" />
+        <bt:Image id="Icon_chart_venn_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_venn_32.png" />
+        <bt:Image id="Icon_chart_venn_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_venn_80.png" />
+        <bt:Image id="Icon_chart_violin_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_violin_16.png" />
+        <bt:Image id="Icon_chart_violin_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_violin_32.png" />
+        <bt:Image id="Icon_chart_violin_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_violin_80.png" />
+        <bt:Image id="Icon_chart_waffle_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_waffle_16.png" />
+        <bt:Image id="Icon_chart_waffle_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_waffle_32.png" />
+        <bt:Image id="Icon_chart_waffle_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_waffle_80.png" />
+        <bt:Image id="Icon_chart_waterfall_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_waterfall_16.png" />
+        <bt:Image id="Icon_chart_waterfall_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_waterfall_32.png" />
+        <bt:Image id="Icon_chart_waterfall_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_waterfall_80.png" />
+        <bt:Image id="Icon_chart_wordcloud_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_wordcloud_16.png" />
+        <bt:Image id="Icon_chart_wordcloud_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_wordcloud_32.png" />
+        <bt:Image id="Icon_chart_wordcloud_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_wordcloud_80.png" />
+        <bt:Image id="Icon_chart_xbar_r_chart_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_xbar_r_chart_16.png" />
+        <bt:Image id="Icon_chart_xbar_r_chart_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_xbar_r_chart_32.png" />
+        <bt:Image id="Icon_chart_xbar_r_chart_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_xbar_r_chart_80.png" />
+        <bt:Image id="Icon_chart_xmr_chart_16" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_xmr_chart_16.png" />
+        <bt:Image id="Icon_chart_xmr_chart_32" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_xmr_chart_32.png" />
+        <bt:Image id="Icon_chart_xmr_chart_80" DefaultValue="https://127.0.0.1:3141/assets/icons/chart_xmr_chart_80.png" />
+        <bt:Image id="Icon_clearCharts_16" DefaultValue="https://127.0.0.1:3141/assets/icons/clearCharts_16.png" />
+        <bt:Image id="Icon_clearCharts_32" DefaultValue="https://127.0.0.1:3141/assets/icons/clearCharts_32.png" />
+        <bt:Image id="Icon_clearCharts_80" DefaultValue="https://127.0.0.1:3141/assets/icons/clearCharts_80.png" />
+        <bt:Image id="Icon_colorPicker_16" DefaultValue="https://127.0.0.1:3141/assets/icons/colorPicker_16.png" />
+        <bt:Image id="Icon_colorPicker_32" DefaultValue="https://127.0.0.1:3141/assets/icons/colorPicker_32.png" />
+        <bt:Image id="Icon_colorPicker_80" DefaultValue="https://127.0.0.1:3141/assets/icons/colorPicker_80.png" />
+        <bt:Image id="Icon_dashboardCmd_16" DefaultValue="https://127.0.0.1:3141/assets/icons/dashboardCmd_16.png" />
+        <bt:Image id="Icon_dashboardCmd_32" DefaultValue="https://127.0.0.1:3141/assets/icons/dashboardCmd_32.png" />
+        <bt:Image id="Icon_dashboardCmd_80" DefaultValue="https://127.0.0.1:3141/assets/icons/dashboardCmd_80.png" />
+        <bt:Image id="Icon_exportHtmlCmd_16" DefaultValue="https://127.0.0.1:3141/assets/icons/exportHtmlCmd_16.png" />
+        <bt:Image id="Icon_exportHtmlCmd_32" DefaultValue="https://127.0.0.1:3141/assets/icons/exportHtmlCmd_32.png" />
+        <bt:Image id="Icon_exportHtmlCmd_80" DefaultValue="https://127.0.0.1:3141/assets/icons/exportHtmlCmd_80.png" />
+        <bt:Image id="Icon_exportPng_16" DefaultValue="https://127.0.0.1:3141/assets/icons/exportPng_16.png" />
+        <bt:Image id="Icon_exportPng_32" DefaultValue="https://127.0.0.1:3141/assets/icons/exportPng_32.png" />
+        <bt:Image id="Icon_exportPng_80" DefaultValue="https://127.0.0.1:3141/assets/icons/exportPng_80.png" />
+        <bt:Image id="Icon_insertExcel_16" DefaultValue="https://127.0.0.1:3141/assets/icons/insertExcel_16.png" />
+        <bt:Image id="Icon_insertExcel_32" DefaultValue="https://127.0.0.1:3141/assets/icons/insertExcel_32.png" />
+        <bt:Image id="Icon_insertExcel_80" DefaultValue="https://127.0.0.1:3141/assets/icons/insertExcel_80.png" />
+        <bt:Image id="Icon_readSelection_16" DefaultValue="https://127.0.0.1:3141/assets/icons/readSelection_16.png" />
+        <bt:Image id="Icon_readSelection_32" DefaultValue="https://127.0.0.1:3141/assets/icons/readSelection_32.png" />
+        <bt:Image id="Icon_readSelection_80" DefaultValue="https://127.0.0.1:3141/assets/icons/readSelection_80.png" />
+        <bt:Image id="Icon_refreshChart_16" DefaultValue="https://127.0.0.1:3141/assets/icons/refreshChart_16.png" />
+        <bt:Image id="Icon_refreshChart_32" DefaultValue="https://127.0.0.1:3141/assets/icons/refreshChart_32.png" />
+        <bt:Image id="Icon_refreshChart_80" DefaultValue="https://127.0.0.1:3141/assets/icons/refreshChart_80.png" />
+        <bt:Image id="Icon_setTheme_Accent_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Accent_16.png" />
+        <bt:Image id="Icon_setTheme_Accent_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Accent_32.png" />
+        <bt:Image id="Icon_setTheme_Accent_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Accent_80.png" />
+        <bt:Image id="Icon_setTheme_Dark2_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Dark2_16.png" />
+        <bt:Image id="Icon_setTheme_Dark2_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Dark2_32.png" />
+        <bt:Image id="Icon_setTheme_Dark2_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Dark2_80.png" />
+        <bt:Image id="Icon_setTheme_Paired_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Paired_16.png" />
+        <bt:Image id="Icon_setTheme_Paired_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Paired_32.png" />
+        <bt:Image id="Icon_setTheme_Paired_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Paired_80.png" />
+        <bt:Image id="Icon_setTheme_Set1_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set1_16.png" />
+        <bt:Image id="Icon_setTheme_Set1_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set1_32.png" />
+        <bt:Image id="Icon_setTheme_Set1_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set1_80.png" />
+        <bt:Image id="Icon_setTheme_Set2_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set2_16.png" />
+        <bt:Image id="Icon_setTheme_Set2_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set2_32.png" />
+        <bt:Image id="Icon_setTheme_Set2_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set2_80.png" />
+        <bt:Image id="Icon_setTheme_Set3_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set3_16.png" />
+        <bt:Image id="Icon_setTheme_Set3_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set3_32.png" />
+        <bt:Image id="Icon_setTheme_Set3_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_Set3_80.png" />
+        <bt:Image id="Icon_setTheme_bz1_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_bz1_16.png" />
+        <bt:Image id="Icon_setTheme_bz1_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_bz1_32.png" />
+        <bt:Image id="Icon_setTheme_bz1_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_bz1_80.png" />
+        <bt:Image id="Icon_setTheme_bz2_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_bz2_16.png" />
+        <bt:Image id="Icon_setTheme_bz2_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_bz2_32.png" />
+        <bt:Image id="Icon_setTheme_bz2_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_bz2_80.png" />
+        <bt:Image id="Icon_setTheme_ggplot2_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_ggplot2_16.png" />
+        <bt:Image id="Icon_setTheme_ggplot2_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_ggplot2_32.png" />
+        <bt:Image id="Icon_setTheme_ggplot2_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_ggplot2_80.png" />
+        <bt:Image id="Icon_setTheme_hj1_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj1_16.png" />
+        <bt:Image id="Icon_setTheme_hj1_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj1_32.png" />
+        <bt:Image id="Icon_setTheme_hj1_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj1_80.png" />
+        <bt:Image id="Icon_setTheme_hj2_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj2_16.png" />
+        <bt:Image id="Icon_setTheme_hj2_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj2_32.png" />
+        <bt:Image id="Icon_setTheme_hj2_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj2_80.png" />
+        <bt:Image id="Icon_setTheme_hj3_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj3_16.png" />
+        <bt:Image id="Icon_setTheme_hj3_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj3_32.png" />
+        <bt:Image id="Icon_setTheme_hj3_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_hj3_80.png" />
+        <bt:Image id="Icon_setTheme_jjxr1_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_jjxr1_16.png" />
+        <bt:Image id="Icon_setTheme_jjxr1_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_jjxr1_32.png" />
+        <bt:Image id="Icon_setTheme_jjxr1_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_jjxr1_80.png" />
+        <bt:Image id="Icon_setTheme_jjxr2_16" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_jjxr2_16.png" />
+        <bt:Image id="Icon_setTheme_jjxr2_32" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_jjxr2_32.png" />
+        <bt:Image id="Icon_setTheme_jjxr2_80" DefaultValue="https://127.0.0.1:3141/assets/icons/setTheme_jjxr2_80.png" />
+        <bt:Image id="Icon_transformData_16" DefaultValue="https://127.0.0.1:3141/assets/icons/transformData_16.png" />
+        <bt:Image id="Icon_transformData_32" DefaultValue="https://127.0.0.1:3141/assets/icons/transformData_32.png" />
+        <bt:Image id="Icon_transformData_80" DefaultValue="https://127.0.0.1:3141/assets/icons/transformData_80.png" />
+        <bt:Image id="Icon_updateChartFromDataArea_16" DefaultValue="https://127.0.0.1:3141/assets/icons/updateChartFromDataArea_16.png" />
+        <bt:Image id="Icon_updateChartFromDataArea_32" DefaultValue="https://127.0.0.1:3141/assets/icons/updateChartFromDataArea_32.png" />
+        <bt:Image id="Icon_updateChartFromDataArea_80" DefaultValue="https://127.0.0.1:3141/assets/icons/updateChartFromDataArea_80.png" />
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="TaskpaneUrl" DefaultValue="https://127.0.0.1:3141/taskpane.html" />
+        <bt:Url id="CommandsUrl" DefaultValue="https://127.0.0.1:3141/commands.html" />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="TabLabel" DefaultValue="VizExcel" />
+        <bt:String id="G_VizExcel_Label" DefaultValue="VizExcel" />
+        <bt:String id="OpenPanel_Label" DefaultValue="打开面板" />
+        <bt:String id="ReadData_Label" DefaultValue="读取选区" />
+        <bt:String id="G_Classic_Label" DefaultValue="经典图表" />
+        <bt:String id="bar_Label" DefaultValue="柱形图" />
+        <bt:String id="barh_Label" DefaultValue="条形图" />
+        <bt:String id="line_Label" DefaultValue="折线图" />
+        <bt:String id="area_Label" DefaultValue="面积图" />
+        <bt:String id="waterfall_Label" DefaultValue="瀑布图" />
+        <bt:String id="funnel_Label" DefaultValue="漏斗图" />
+        <bt:String id="G_PartWhole_Label" DefaultValue="部分与整体" />
+        <bt:String id="pie_Label" DefaultValue="饼图" />
+        <bt:String id="donut_Label" DefaultValue="圆环图" />
+        <bt:String id="treemap_Label" DefaultValue="树状图" />
+        <bt:String id="G_Stat_Label" DefaultValue="分布与统计" />
+        <bt:String id="scatter_Label" DefaultValue="散点图" />
+        <bt:String id="bubble_Label" DefaultValue="气泡图" />
+        <bt:String id="box_Label" DefaultValue="箱线图" />
+        <bt:String id="hist_Label" DefaultValue="直方图" />
+        <bt:String id="heatmap_Label" DefaultValue="热力图" />
+        <bt:String id="corr_Label" DefaultValue="相关系数" />
+        <bt:String id="G_Interact_Label" DefaultValue="交互图表" />
+        <bt:String id="echarts_bar_Label" DefaultValue="交互柱形" />
+        <bt:String id="echarts_line_Label" DefaultValue="交互折线" />
+        <bt:String id="echarts_pie_Label" DefaultValue="交互饼图" />
+        <bt:String id="echarts_radar_Label" DefaultValue="雷达图" />
+        <bt:String id="echarts_gauge_Label" DefaultValue="仪表盘" />
+        <bt:String id="echarts_sankey_Label" DefaultValue="桑基图" />
+        <bt:String id="echarts_map_Label" DefaultValue="中国地图" />
+        <bt:String id="G_Multi_Label" DefaultValue="多图神器" />
+        <bt:String id="small_multiples_Label" DefaultValue="多图神器" />
+        <bt:String id="G_Tools_Label" DefaultValue="辅助" />
+        <bt:String id="export_png_Label" DefaultValue="导出 PNG" />
+        <bt:String id="insert_excel_Label" DefaultValue="插入 Excel" />
+        <bt:String id="ThemeMenu_Label" DefaultValue="主题" />
+        <bt:String id="theme_ggplot2_Label" DefaultValue="ggplot2" />
+        <bt:String id="theme_Set1_Label" DefaultValue="Set1" />
+        <bt:String id="theme_Set2_Label" DefaultValue="Set2" />
+        <bt:String id="theme_Set3_Label" DefaultValue="Set3" />
+        <bt:String id="theme_Paired_Label" DefaultValue="Paired" />
+        <bt:String id="theme_Dark2_Label" DefaultValue="Dark2" />
+        <bt:String id="theme_Accent_Label" DefaultValue="Accent" />
+        <bt:String id="theme_businessweek1_Label" DefaultValue="商业周刊1" />
+        <bt:String id="theme_businessweek2_Label" DefaultValue="商业周刊2" />
+        <bt:String id="theme_wsj1_Label" DefaultValue="华尔街日报1" />
+        <bt:String id="theme_wsj2_Label" DefaultValue="华尔街日报2" />
+        <bt:String id="theme_wsj3_Label" DefaultValue="华尔街日报3" />
+        <bt:String id="theme_economist1_Label" DefaultValue="经济学人1" />
+        <bt:String id="theme_economist2_Label" DefaultValue="经济学人2" />
+        <bt:String id="combo_Label" DefaultValue="组合图" />
+        <bt:String id="radar_Label" DefaultValue="雷达图" />
+        <bt:String id="gantt_Label" DefaultValue="甘特图" />
+        <bt:String id="bullet_Label" DefaultValue="子弹图" />
+        <bt:String id="bar3d_Label" DefaultValue="3D柱形" />
+        <bt:String id="diverging_Label" DefaultValue="偏差图" />
+        <bt:String id="percent_stack_Label" DefaultValue="百分比堆积" />
+        <bt:String id="percent_stack_area_Label" DefaultValue="百分比堆积面积" />
+        <bt:String id="butterfly_Label" DefaultValue="蝴蝶图" />
+        <bt:String id="stack_bar_Label" DefaultValue="堆积柱" />
+        <bt:String id="stack_area_Label" DefaultValue="堆积面积" />
+        <bt:String id="pyramid_Label" DefaultValue="金字塔图" />
+        <bt:String id="slope_Label" DefaultValue="坡度图" />
+        <bt:String id="waffle_Label" DefaultValue="华夫饼" />
+        <bt:String id="wordcloud_Label" DefaultValue="词云" />
+        <bt:String id="venn_Label" DefaultValue="维恩图" />
+        <bt:String id="mosaic_Label" DefaultValue="马赛克图" />
+        <bt:String id="pareto_Label" DefaultValue="帕累托" />
+        <bt:String id="errorbar_Label" DefaultValue="误差线" />
+        <bt:String id="density_Label" DefaultValue="核密度" />
+        <bt:String id="violin_Label" DefaultValue="小提琴" />
+        <bt:String id="density2d_Label" DefaultValue="二维密度" />
+        <bt:String id="bcg_Label" DefaultValue="波士顿矩阵" />
+        <bt:String id="beeswarm_Label" DefaultValue="蜂群图" />
+        <bt:String id="scatter3d_Label" DefaultValue="3D散点" />
+        <bt:String id="surface_Label" DefaultValue="3D曲面" />
+        <bt:String id="stream_Label" DefaultValue="河流图" />
+        <bt:String id="pca_Label" DefaultValue="PCA主成分" />
+        <bt:String id="kmeans_Label" DefaultValue="KMeans聚类" />
+        <bt:String id="dendrogram_Label" DefaultValue="层次聚类树状图" />
+        <bt:String id="elbow_Label" DefaultValue="聚类手肘图" />
+        <bt:String id="silhouette_Label" DefaultValue="聚类轮廓图" />
+        <bt:String id="gmm_Label" DefaultValue="GMM高斯混合" />
+        <bt:String id="pam_Label" DefaultValue="PAM中心点聚类" />
+        <bt:String id="echarts_corr_Label" DefaultValue="相关系数热力图" />
+        <bt:String id="corr_signif_Label" DefaultValue="相关显著性热力图" />
+        <bt:String id="corr_ci_Label" DefaultValue="相关置信区间热力图" />
+        <bt:String id="mantel_test_Label" DefaultValue="Mantel检验" />
+        <bt:String id="echarts_corr_stats_Label" DefaultValue="相关统计热力图" />
+        <bt:String id="fcm_Label" DefaultValue="FCM模糊聚类" />
+        <bt:String id="gap_stat_Label" DefaultValue="Gap统计量图" />
+        <bt:String id="splom_Label" DefaultValue="矩阵散点图" />
+        <bt:String id="echarts_chord_Label" DefaultValue="和弦图" />
+        <bt:String id="echarts_circle_treemap_Label" DefaultValue="圆形树状图" />
+        <bt:String id="themeriver_Label" DefaultValue="主题河流图" />
+        <bt:String id="pca_biplot_Label" DefaultValue="PCA双标图" />
+        <bt:String id="tsne_Label" DefaultValue="t-SNE降维" />
+        <bt:String id="bic_aic_Label" DefaultValue="BIC/AIC准则图" />
+        <bt:String id="dbscan_Label" DefaultValue="DBSCAN密度聚类" />
+        <bt:String id="mean_shift_Label" DefaultValue="均值漂移聚类" />
+        <bt:String id="qq_plot_Label" DefaultValue="QQ图" />
+        <bt:String id="pp_plot_Label" DefaultValue="PP图" />
+        <bt:String id="ecdf_Label" DefaultValue="经验累积分布图" />
+        <bt:String id="prob_dist_Label" DefaultValue="概率分布图" />
+        <bt:String id="run_chart_Label" DefaultValue="运行图" />
+        <bt:String id="xmr_chart_Label" DefaultValue="XmR控制图" />
+        <bt:String id="xbar_r_chart_Label" DefaultValue="均值-极差控制图" />
+        <bt:String id="capability_Label" DefaultValue="过程能力分析" />
+        <bt:String id="ridgeline_Label" DefaultValue="山脊线图" />
+        <bt:String id="lollipop_Label" DefaultValue="棒棒图" />
+        <bt:String id="echarts_rose_Label" DefaultValue="玫瑰图" />
+        <bt:String id="echarts_graph_Label" DefaultValue="关系图" />
+        <bt:String id="echarts_combo_Label" DefaultValue="交互组合" />
+        <bt:String id="echarts_sunburst_Label" DefaultValue="旭日图" />
+        <bt:String id="echarts_scatter_Label" DefaultValue="交互散点" />
+        <bt:String id="echarts_treemap_Label" DefaultValue="交互树状" />
+        <bt:String id="echarts_candlestick_Label" DefaultValue="K线图" />
+        <bt:String id="echarts_calendar_Label" DefaultValue="日历图" />
+        <bt:String id="echarts_funnel_Label" DefaultValue="交互漏斗" />
+        <bt:String id="echarts_boxplot_Label" DefaultValue="交互箱线" />
+        <bt:String id="echarts_heatmap_Label" DefaultValue="交互热力" />
+        <bt:String id="milestone_Label" DefaultValue="里程碑图" />
+        <bt:String id="echarts_map_bubble_Label" DefaultValue="地图气泡" />
+        <bt:String id="echarts_map_heat_Label" DefaultValue="插值热力" />
+        <bt:String id="kpi_card_Label" DefaultValue="KPI卡片" />
+        <bt:String id="kpi_cards_Label" DefaultValue="KPI卡片组" />
+        <bt:String id="gauge_mpl_Label" DefaultValue="进度环" />
+        <bt:String id="G_Maps_Label" DefaultValue="地图" />
+        <bt:String id="G_Kpi_Label" DefaultValue="卡片仪表" />
+        <bt:String id="transform_Label" DefaultValue="数据整理" />
+        <bt:String id="dashboard_Label" DefaultValue="数据大屏" />
+        <bt:String id="export_html_Label" DefaultValue="导出HTML大屏" />
+        <bt:String id="clear_Label" DefaultValue="清空图表" />
+        <bt:String id="align_chart_Label" DefaultValue="位置标定" />
+        <bt:String id="chart_size_Label" DefaultValue="图表尺寸" />
+        <bt:String id="refresh_chart_Label" DefaultValue="图表更新" />
+        <bt:String id="color_picker_Label" DefaultValue="取色器" />
+        <bt:String id="edit_data_area_Label" DefaultValue="用数据区更新" />
+        <bt:String id="edit_style_Label" DefaultValue="应用到最近图" />
+        <bt:String id="interact_Label" DefaultValue="交互增强" />
+        <bt:String id="samples_Label" DefaultValue="示例数据" />
+        <bt:String id="echarts_truncated_Label" DefaultValue="截断柱状图" />
+        <bt:String id="echarts_truncated_barh_Label" DefaultValue="截断条形图" />
+        <bt:String id="echarts_stack_guide_Label" DefaultValue="堆积柱颜色引导" />
+        <bt:String id="parallel_coords_Label" DefaultValue="平行坐标图" />
+        <bt:String id="dumbbell_Label" DefaultValue="哑铃图" />
+        <bt:String id="lorenz_Label" DefaultValue="洛伦兹曲线" />
+        <bt:String id="marginal_scatter_Label" DefaultValue="边际分布散点图" />
+        <bt:String id="hexbin_Label" DefaultValue="六边形密度图" />
+        <bt:String id="contour_density_Label" DefaultValue="等高线二维密度图" />
+        <bt:String id="roc_curve_Label" DefaultValue="ROC曲线" />
+        <bt:String id="forest_plot_Label" DefaultValue="森林图" />
+              <bt:String id="G_Data_Label" DefaultValue="数据处理" />
+        <bt:String id="G_Export_Label" DefaultValue="导出分享" />
+        <bt:String id="G_Style_Label" DefaultValue="样式布局" />
+        <bt:String id="G_Manage_Label" DefaultValue="图表管理" />
+  </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Commands.Description" DefaultValue="VizExcel - 在 Excel 中实现 Python 数据可视化" />
+        <bt:String id="G_Classic_Desc" DefaultValue="经典图表：柱形/条形/折线/面积/瀑布/漏斗" />
+        <bt:String id="G_PartWhole_Desc" DefaultValue="部分与整体：饼图/圆环图/树状图" />
+        <bt:String id="G_Stat_Desc" DefaultValue="分布与统计：散点/气泡/箱线/直方/热力/相关" />
+        <bt:String id="G_Interact_Desc" DefaultValue="交互图表：ECharts 柱形/折线/饼/雷达/仪表盘/桑基/地图/漏斗/箱线/热力/里程碑" />
+        <bt:String id="OpenPanel_Desc" DefaultValue="打开 VizExcel 可视化面板（Python 一键出图、切片器、主题）" />
+        <bt:String id="ReadData_Desc" DefaultValue="读取当前选区数据并打开面板" />
+        <bt:String id="bar_Desc" DefaultValue="用当前选区生成柱形图并插入工作表" />
+        <bt:String id="barh_Desc" DefaultValue="用当前选区生成条形图并插入工作表" />
+        <bt:String id="line_Desc" DefaultValue="用当前选区生成折线图并插入工作表" />
+        <bt:String id="area_Desc" DefaultValue="用当前选区生成面积图并插入工作表" />
+        <bt:String id="waterfall_Desc" DefaultValue="用当前选区生成瀑布图并插入工作表" />
+        <bt:String id="funnel_Desc" DefaultValue="用当前选区生成漏斗图并插入工作表" />
+        <bt:String id="pie_Desc" DefaultValue="用当前选区生成饼图并插入工作表" />
+        <bt:String id="donut_Desc" DefaultValue="用当前选区生成圆环图并插入工作表" />
+        <bt:String id="treemap_Desc" DefaultValue="用当前选区生成树状图并插入工作表" />
+        <bt:String id="scatter_Desc" DefaultValue="用当前选区生成散点图并插入工作表" />
+        <bt:String id="bubble_Desc" DefaultValue="用当前选区生成气泡图并插入工作表" />
+        <bt:String id="box_Desc" DefaultValue="用当前选区生成箱线图并插入工作表" />
+        <bt:String id="hist_Desc" DefaultValue="用当前选区生成直方图并插入工作表" />
+        <bt:String id="heatmap_Desc" DefaultValue="用当前选区生成热力图并插入工作表" />
+        <bt:String id="corr_Desc" DefaultValue="用当前选区生成相关系数矩阵并插入工作表" />
+        <bt:String id="echarts_bar_Desc" DefaultValue="打开面板并生成交互柱形图" />
+        <bt:String id="echarts_line_Desc" DefaultValue="打开面板并生成交互折线图" />
+        <bt:String id="echarts_pie_Desc" DefaultValue="打开面板并生成交互饼图" />
+        <bt:String id="echarts_radar_Desc" DefaultValue="打开面板并生成雷达图" />
+        <bt:String id="echarts_gauge_Desc" DefaultValue="打开面板并生成仪表盘" />
+        <bt:String id="echarts_sankey_Desc" DefaultValue="打开面板并生成桑基图" />
+        <bt:String id="echarts_map_Desc" DefaultValue="打开面板并生成中国地图" />
+        <bt:String id="small_multiples_Desc" DefaultValue="用当前选区按分组列生成多图神器（分面）并插入工作表" />
+        <bt:String id="export_png_Desc" DefaultValue="导出最近生成的图表为 PNG 文件" />
+        <bt:String id="insert_excel_Desc" DefaultValue="把最近生成的图表插入到当前工作表" />
+        <bt:String id="ThemeMenu_Desc" DefaultValue="选择图表配色主题（14 种，对齐 EasyShu）" />
+        <bt:String id="combo_Desc" DefaultValue="用当前选区生成组合图并插入工作表" />
+        <bt:String id="radar_Desc" DefaultValue="用当前选区生成雷达图并插入工作表" />
+        <bt:String id="gantt_Desc" DefaultValue="用当前选区生成甘特图并插入工作表" />
+        <bt:String id="bullet_Desc" DefaultValue="用当前选区生成子弹图并插入工作表" />
+        <bt:String id="bar3d_Desc" DefaultValue="用当前选区生成3D柱形并插入工作表" />
+        <bt:String id="diverging_Desc" DefaultValue="用当前选区生成偏差图并插入工作表" />
+        <bt:String id="percent_stack_Desc" DefaultValue="用当前选区生成百分比堆积并插入工作表" />
+        <bt:String id="percent_stack_area_Desc" DefaultValue="用当前选区生成百分比堆积面积并插入工作表" />
+        <bt:String id="butterfly_Desc" DefaultValue="用当前选区生成蝴蝶图并插入工作表" />
+        <bt:String id="stack_bar_Desc" DefaultValue="用当前选区生成堆积柱并插入工作表" />
+        <bt:String id="stack_area_Desc" DefaultValue="用当前选区生成堆积面积并插入工作表" />
+        <bt:String id="pyramid_Desc" DefaultValue="用当前选区生成金字塔图并插入工作表" />
+        <bt:String id="slope_Desc" DefaultValue="用当前选区生成坡度图并插入工作表" />
+        <bt:String id="waffle_Desc" DefaultValue="用当前选区生成华夫饼并插入工作表" />
+        <bt:String id="wordcloud_Desc" DefaultValue="用当前选区生成词云并插入工作表" />
+        <bt:String id="venn_Desc" DefaultValue="用当前选区生成维恩图并插入工作表" />
+        <bt:String id="mosaic_Desc" DefaultValue="用当前选区生成马赛克图并插入工作表" />
+        <bt:String id="pareto_Desc" DefaultValue="用当前选区生成帕累托并插入工作表" />
+        <bt:String id="errorbar_Desc" DefaultValue="用当前选区生成误差线并插入工作表" />
+        <bt:String id="density_Desc" DefaultValue="用当前选区生成核密度并插入工作表" />
+        <bt:String id="violin_Desc" DefaultValue="用当前选区生成小提琴并插入工作表" />
+        <bt:String id="density2d_Desc" DefaultValue="用当前选区生成二维密度并插入工作表" />
+        <bt:String id="bcg_Desc" DefaultValue="用当前选区生成波士顿矩阵并插入工作表" />
+        <bt:String id="beeswarm_Desc" DefaultValue="用当前选区生成蜂群图并插入工作表" />
+        <bt:String id="scatter3d_Desc" DefaultValue="用当前选区生成3D散点并插入工作表" />
+        <bt:String id="surface_Desc" DefaultValue="用当前选区生成3D曲面并插入工作表" />
+        <bt:String id="stream_Desc" DefaultValue="用当前选区生成河流图并插入工作表" />
+        <bt:String id="pca_Desc" DefaultValue="用当前选区生成PCA主成分并插入工作表" />
+        <bt:String id="kmeans_Desc" DefaultValue="用当前选区生成KMeans聚类并插入工作表" />
+        <bt:String id="dendrogram_Desc" DefaultValue="用当前选区生成层次聚类树状图并插入工作表" />
+        <bt:String id="elbow_Desc" DefaultValue="用当前选区生成聚类手肘图（K-SSE 拐点评估最佳聚类数）并插入工作表" />
+        <bt:String id="silhouette_Desc" DefaultValue="用当前选区生成聚类轮廓系数图（评估聚类质量）并插入工作表" />
+        <bt:String id="gmm_Desc" DefaultValue="用当前选区生成 GMM 高斯混合聚类（EM 自实现）并插入工作表" />
+        <bt:String id="pam_Desc" DefaultValue="用当前选区生成 PAM 中心点聚类并插入工作表" />
+        <bt:String id="echarts_corr_Desc" DefaultValue="打开面板并生成相关系数热力图（交互图表）" />
+        <bt:String id="corr_signif_Desc" DefaultValue="用当前选区生成相关系数显著性热力图（上三角星号/下三角数值+不显著打叉，r/P 对称）并插入工作表" />
+        <bt:String id="corr_ci_Desc" DefaultValue="用当前选区生成相关系数置信区间热力图（上三角95%CI/下三角数值+打叉，Fisher z）并插入工作表" />
+        <bt:String id="mantel_test_Desc" DefaultValue="用当前选区生成 Mantel 检验（两组变量矩阵整体关联，排列检验 P 值）并插入工作表" />
+        <bt:String id="echarts_corr_stats_Desc" DefaultValue="打开面板并生成相关系数统计热力图（tooltip 含 R/P/修正P/显著性/置信区间，交互图表）" />
+        <bt:String id="fcm_Desc" DefaultValue="用当前选区生成 FCM 模糊 C 均值聚类（numpy 自实现，隶属度 m=2）并插入工作表" />
+        <bt:String id="gap_stat_Desc" DefaultValue="用当前选区生成 Gap 统计量图（均匀随机参考数据评估最佳聚类数）并插入工作表" />
+        <bt:String id="splom_Desc" DefaultValue="用当前选区生成矩阵散点图 SPLOM（对角线为直方图）并插入工作表" />
+        <bt:String id="echarts_chord_Desc" DefaultValue="打开面板并生成和弦图（节点关系/流量矩阵，交互图表）" />
+        <bt:String id="echarts_circle_treemap_Desc" DefaultValue="打开面板并生成圆形树状图（circle packing 圆堆图，交互图表）" />
+        <bt:String id="themeriver_Desc" DefaultValue="打开面板并生成主题河流图（时间×主题类别×数值彩带，交互图表）" />
+        <bt:String id="echarts_truncated_Desc" DefaultValue="打开面板并生成截断柱状图（ECharts6.0 坐标轴截断，点击断点可展开/折叠）" />
+        <bt:String id="echarts_truncated_barh_Desc" DefaultValue="打开面板并生成截断条形图（ECharts6.0 坐标轴截断，横向条形）" />
+        <bt:String id="echarts_stack_guide_Desc" DefaultValue="打开面板并生成堆积柱状图柱间颜色引导（半透明引导带连接相邻柱段）" />
+        <bt:String id="pca_biplot_Desc" DefaultValue="用当前选区生成 PCA 双标图（得分+载荷向量叠加）并插入工作表" />
+        <bt:String id="tsne_Desc" DefaultValue="用当前选区生成 t-SNE 降维图（numpy 自实现，高维数据投影）并插入工作表" />
+        <bt:String id="bic_aic_Desc" DefaultValue="用当前选区生成 BIC/AIC 信息准则图（EM 拟合 GMM 评估最佳聚类数）并插入工作表" />
+        <bt:String id="dbscan_Desc" DefaultValue="用当前选区生成 DBSCAN 密度聚类（自动发现任意形状簇，含噪声点）并插入工作表" />
+        <bt:String id="mean_shift_Desc" DefaultValue="用当前选区生成均值漂移聚类（无需预设 k，自动发现簇数）并插入工作表" />
+        <bt:String id="qq_plot_Desc" DefaultValue="用当前选区生成 QQ 图（正态分位数图，含参考线与相关系数）并插入工作表" />
+        <bt:String id="pp_plot_Desc" DefaultValue="用当前选区生成 PP 图（概率-概率图，样本 vs 理论累积概率）并插入工作表" />
+        <bt:String id="ecdf_Desc" DefaultValue="用当前选区生成经验累积分布图（样本 ECDF vs 正态 CDF）并插入工作表" />
+        <bt:String id="prob_dist_Desc" DefaultValue="用当前选区生成概率分布图（多列核密度+正态拟合对比）并插入工作表" />
+        <bt:String id="run_chart_Desc" DefaultValue="用当前选区生成运行图（单值时序 + 中心线/控制限，越限标红）并插入工作表" />
+        <bt:String id="xmr_chart_Desc" DefaultValue="用当前选区生成 XmR 单值-移动极差控制图（双面板）并插入工作表" />
+        <bt:String id="xbar_r_chart_Desc" DefaultValue="用当前选区生成均值-极差控制图（子组数据，需 group 子组列）并插入工作表" />
+        <bt:String id="capability_Desc" DefaultValue="用当前选区生成过程能力分析（直方图+正态曲线+Cp/Cpk）并插入工作表" />
+        <bt:String id="ridgeline_Desc" DefaultValue="用当前选区生成山脊线图（多列核密度沿 Y 轴堆叠）并插入工作表" />
+        <bt:String id="lollipop_Desc" DefaultValue="用当前选区生成棒棒图（点+竖线）并插入工作表" />
+        <bt:String id="echarts_rose_Desc" DefaultValue="打开面板并生成玫瑰图（交互图表）" />
+        <bt:String id="echarts_graph_Desc" DefaultValue="打开面板并生成关系图（交互图表）" />
+        <bt:String id="echarts_combo_Desc" DefaultValue="打开面板并生成交互组合（交互图表）" />
+        <bt:String id="echarts_sunburst_Desc" DefaultValue="打开面板并生成旭日图（交互图表）" />
+        <bt:String id="echarts_scatter_Desc" DefaultValue="打开面板并生成交互散点（交互图表）" />
+        <bt:String id="echarts_treemap_Desc" DefaultValue="打开面板并生成交互树状（交互图表）" />
+        <bt:String id="echarts_candlestick_Desc" DefaultValue="打开面板并生成K线图（交互图表）" />
+        <bt:String id="echarts_calendar_Desc" DefaultValue="打开面板并生成日历图（交互图表）" />
+        <bt:String id="echarts_funnel_Desc" DefaultValue="打开面板并生成交互漏斗图（交互图表）" />
+        <bt:String id="echarts_boxplot_Desc" DefaultValue="打开面板并生成交互箱线图（交互图表）" />
+        <bt:String id="echarts_heatmap_Desc" DefaultValue="打开面板并生成交互热力图（交互图表）" />
+        <bt:String id="milestone_Desc" DefaultValue="打开面板并生成里程碑图（交互图表）" />
+        <bt:String id="echarts_map_bubble_Desc" DefaultValue="打开面板并生成地图气泡（交互图表）" />
+        <bt:String id="echarts_map_heat_Desc" DefaultValue="打开面板并生成插值热力（交互图表）" />
+        <bt:String id="kpi_card_Desc" DefaultValue="用当前选区生成KPI卡片并插入工作表" />
+        <bt:String id="kpi_cards_Desc" DefaultValue="用当前选区生成KPI卡片组并插入工作表" />
+        <bt:String id="gauge_mpl_Desc" DefaultValue="用当前选区生成进度环并插入工作表" />
+        <bt:String id="G_Maps_Desc" DefaultValue="地图图表：中国/省市/七大区/世界 + 地图气泡 + 插值热力（IDW/KDE/Kriging）" />
+        <bt:String id="G_Kpi_Desc" DefaultValue="卡片与仪表：KPI 卡片 / KPI 卡片组 / 进度环" />
+        <bt:String id="transform_Desc" DefaultValue="数据整理：宽表 ↔ 长表转换（对标 Power Query），打开面板执行" />
+        <bt:String id="dashboard_Desc" DefaultValue="数据大屏看板：多图拼版 + 预设模板 + 联动筛选 + 导出 HTML" />
+        <bt:String id="export_html_Desc" DefaultValue="导出最近图表为自包含 HTML 大屏（离线可用）" />
+        <bt:String id="clear_Desc" DefaultValue="删除当前工作表中 VizExcel 插入的所有图表图片" />
+        <bt:String id="align_chart_Desc" DefaultValue="位置标定：把最近一张 VizExcel 图表图片对齐到当前选区（尺寸自适应），对标 EasyShu 位置标定" />
+        <bt:String id="chart_size_Desc" DefaultValue="图表尺寸：统一设置全部图表图片的宽高（打开面板输入），对标 EasyShu 图表尺寸" />
+        <bt:String id="refresh_chart_Desc" DefaultValue="图表更新：用当前选区数据重新渲染最近图表类型并插入替换，对标 EasyShu 图表更新" />
+        <bt:String id="color_picker_Desc" DefaultValue="取色器：选色后应用到最近图表背景色（深色底自动配浅色文字），对标 EasyShu 颜色拾取" />
+        <bt:String id="edit_data_area_Desc" DefaultValue="用数据区更新：读取最近一张 VizExcel 图表记录的数据区当前值并重渲替换（用户可直接在 Excel 数据区改数），对标 EasyShu 可编辑图表-数据通道" />
+        <bt:String id="edit_style_Desc" DefaultValue="应用到最近图：打开任务窗格图表编辑面板，改标题/主题/背景色/尺寸/显示数值后一键重渲替换（对标 EasyShu 可编辑图表-样式通道）" />
+        <bt:String id="interact_Desc" DefaultValue="交互增强：打开任务窗格交互增强面板，支持数据写回新工作表、读取最近图信息" />
+        <bt:String id="samples_Desc" DefaultValue="示例数据：打开任务窗格示例数据面板，选用内置权威数据集写入工作表或一键演示" />
+        <bt:String id="parallel_coords_Desc" DefaultValue="平行坐标图：多列数据归一化后平行连线，展示多维模式与样本聚类（对标 r-graph-gallery parallel-plot）" />
+        <bt:String id="dumbbell_Desc" DefaultValue="哑铃图：每项两点连线对比，直观展示两时点/两方案差异（对标 r-graph-gallery dumbbell）" />
+        <bt:String id="lorenz_Desc" DefaultValue="洛伦兹曲线：累计占比曲线 + 对角线 + Gini 系数，衡量收入/资源不平等度" />
+        <bt:String id="marginal_scatter_Desc" DefaultValue="边际分布散点图：主散点图 + 上/右边缘直方图，同时展示相关性与分布" />
+        <bt:String id="hexbin_Desc" DefaultValue="六边形密度图：大量散点用六边形分箱着色，展示空间点密度" />
+        <bt:String id="contour_density_Desc" DefaultValue="等高线二维密度图：高斯核密度估计等高线 + 填充色，展示二维分布" />
+        <bt:String id="roc_curve_Desc" DefaultValue="ROC 曲线：真实标签 + 预测概率，扫描阈值得到 TPR/FPR 并计算 AUC" />
+        <bt:String id="forest_plot_Desc" DefaultValue="森林图：点估计 + 置信区间误差棒 + 零线参考，常用于 Meta 分析/回归系数展示" />
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
