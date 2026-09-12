@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appfx/1.0"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:type="TaskPaneApp">
+  <!-- 最小化任务窗格清单：不含 VersionOverrides，不需要图标文件。
+       Office 在用户插入加载项时会自动打开任务窗格。
+       单一工作流：前端恒在 webroot/taskpane.html，后端用 HTTPS 送出来，
+       SourceLocation 指向 https://127.0.0.1:3141/taskpane.html。
+       换宿主只改 <Host Name="..."/>：
+         Excel=Workbook, Word=Document, PowerPoint=Presentation,
+         OneNote=Notebook, Visio=Diagram。
+       Outlook 例外：不能用这个基础清单，Outlook 需要 VersionOverrides（Mailbox 宿主），
+       完整写法见官方文档（SKILL.md 末尾『官方文档索引』的 Outlook 参考）。 -->
+  <Id>a1b2c3d4-e5f6-7890-abcd-ef1234567890</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Local FastHTML</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="我的加载项" />
+  <Description DefaultValue="用 Python 本地提供的 Office Web 加载项。" />
+  <Hosts>
+    <Host Name="Workbook" />
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://127.0.0.1:3141/taskpane.html" />
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>

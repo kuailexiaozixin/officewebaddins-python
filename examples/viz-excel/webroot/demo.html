@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VizExcel 演示 — 渲染链路验证</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", system-ui, sans-serif; margin: 0; padding: 20px; background: #f5f7fa; color: #2c3e50; }
+    h1 { font-size: 20px; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    select, button { padding: 6px 10px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 13px; }
+    button { cursor: pointer; background: #2b6fb9; color: #fff; border-color: #2b6fb9; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip { padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 12px; cursor: pointer; background: #fff; }
+    .chip.active { background: #2b6fb9; color: #fff; border-color: #2b6fb9; }
+    #canvas { border: 1px dashed #cbd5e1; background: #fff; border-radius: 8px; min-height: 400px; padding: 10px; }
+    #canvas img { max-width: 100%; }
+    .echart { width: 100%; height: 420px; }
+    #status { margin: 8px 0; color: #4a6fa5; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>📊 VizExcel 渲染链路演示</h1>
+  <div class="row">
+    <select id="theme"></select>
+    <select id="bg">
+      <option value="white">白色</option><option value="lightgray">浅灰</option>
+      <option value="businessweek">商业周刊</option><option value="economist">经济学人</option>
+      <option value="dark">深色</option>
+    </select>
+    <button id="render">渲染图表</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="status">加载中…</div>
+  <div id="canvas"><div class="echart"></div></div>
+  <script src="lib/echarts.min.js"></script>
+  <script>
+    // 示例数据：两个类别列 + 多个数值列
+    const SAMPLE = {
+      columns: ["月份", "销售额", "利润", "成本"],
+      rows: [
+        ["1月", 120, 40, 80], ["2月", 200, 85, 115], ["3月", 150, 60, 90],
+        ["4月", 260, 110, 150], ["5月", 180, 70, 110], ["6月", 320, 140, 180],
+        ["7月", 240, 95, 145], ["8月", 280, 120, 160], ["9月", 210, 88, 122],
+        ["10月", 350, 155, 195], ["11月", 300, 130, 170], ["12月", 420, 180, 240]
+      ]
+    };
+    const SCATTER_SAMPLE = {
+      columns: ["广告费", "销售额", "订单数"],
+      rows: [[10, 120, 30], [15, 160, 42], [8, 95, 22], [20, 220, 55], [12, 140, 35],
+             [25, 260, 68], [18, 190, 48], [30, 300, 80], [22, 235, 60], [14, 150, 38]]
+    };
+    let types = [], current = "bar";
+    async function getJSON(u) { const r = await fetch(u); return r.json(); }
+
+    async function init() {
+      types = await getJSON("/api/chart-types");
+      const themes = await getJSON("/api/theme");
+      document.getElementById("theme").innerHTML = themes.map(t => `<option value="${t.key}">${t.name}</option>`).join("");
+      const chips = document.getElementById("chips");
+      chips.innerHTML = types.map(t => `<span class="chip" data-t="${t.type}">${t.name}</span>`).join("");
+      chips.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+        c.classList.add("active"); current = c.dataset.t;
+      }));
+      document.querySelectorAll(".chip")[0].classList.add("active");
+      document.getElementById("status").textContent = "就绪：点击图表类型或「渲染图表」";
+      render();
+    }
+
+    async function render() {
+      const meta = types.find(t => t.type === current);
+      const data = (current === "scatter" || current === "bubble" || current === "echarts_scatter") ? SCATTER_SAMPLE : SAMPLE;
+      const config = { theme: document.getElementById("theme").value, bg_style: document.getElementById("bg").value,
+        width: 640, height: 400, dpi: 120, show_values: true, title: meta ? meta.name : "" };
+      // 按类型补默认字段映射
+      if (meta.params.includes("x")) config.x = 0;
+      if (meta.params.includes("y")) config.y = [1, 2];
+      if (meta.params.includes("value")) config.value = 1;
+      if (meta.params.includes("names")) config.names = 0;
+      if (meta.params.includes("z")) config.z = 2;
+      document.getElementById("status").textContent = "渲染中…";
+      try {
+        const body = JSON.stringify({ chart_type: current, data, config });
+        const r = await fetch("/api/chart", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        const out = await r.json();
+        if (out.error) throw new Error(out.error);
+        const canvas = document.getElementById("canvas");
+        canvas.innerHTML = "";
+        if (out.format === "html") {
+          const div = document.createElement("div"); div.className = "echart";
+          canvas.appendChild(div);
+          const chart = echarts.init(div);
+          chart.setOption(out.content);
+        } else {
+          const img = document.createElement("img"); img.src = out.base64; img.alt = "chart";
+          canvas.appendChild(img);
+        }
+        document.getElementById("status").textContent = `已渲染：${meta ? meta.name : current}（${out.engine} 引擎）`;
+      } catch (e) {
+        document.getElementById("status").textContent = "渲染失败：" + e.message;
+      }
+    }
+    document.getElementById("render").addEventListener("click", render);
+    init();
+  </script>
+</body>
+</html>
