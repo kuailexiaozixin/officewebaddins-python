@@ -1,6 +1,6 @@
 # 15 · 调试纪律（Debug）
 
-> 定位：**失败之后的处理闭环**。`12-delivery-checklist.md` 与 S7 七道门禁回答「行为对不对」，Debug 回答「失败为什么发生、怎么修好」。
+> 定位：**失败之后的处理闭环**。`12-delivery-checklist.md` 与 S8 七道门禁回答「行为对不对」，Debug 回答「失败为什么发生、怎么修好」。
 > 与静态关卡（`validate_manifest` / `verify_ribbon` / `py_compile`）、动态验证（`smoke_test` / `verify_office_host` / `verify_excel_com` / capture 截图）互补：任何 Check/Test 失败后进入本节闭环。
 > 排障知识沉淀库：`docs/troubleshooting.md`（执行中问题 → 现象/本质/解决，优先沉淀于此；项目无此文件时在项目根创建）。
 
@@ -64,7 +64,7 @@ bug 报告
 任何「改代码后复测」的流程，必须先确保**真的加载了新代码**：
 
 1. `netstat -ano | findstr :3141` 找出占用 dev 端口的 PID，`taskkill /F /PID <pid>` 杀掉旧进程；
-2. 清 Office 缓存（见 `09-debug-webview2-office-versions.md` / `docs/troubleshooting.md`），必要时卸载重装加载项；
+2. 清 Office 缓存（见 `09-webview2-operations-guide.md` / `docs/troubleshooting.md`），必要时卸载重装加载项；
 3. 确认新代码已生效（`curl -k https://127.0.0.1:3141/api/health` 可复现新行为）后，再复跑门禁。
 
 ---

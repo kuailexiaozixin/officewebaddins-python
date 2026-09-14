@@ -1,5 +1,12 @@
 # 变更记录
 
+## 3.0.0 (2026-09-14)
+
+### 移除
+- **移除全部 pywebview 内容**：本包从「FastHTML + pywebview 桌面 EXE 技能」转型为纯 **FastHTML 后端支撑库**（服务 OfficeWebAddIns-Python 的 S2 后端）。
+- 删除：`references/pywebview-examples/`、`references/06-pywebview-shell.md`、`references/07-integration-patterns.md`、`references/08-packaging.md`、`references/11-cross-platform.md`、`references/packaging/`、`templates/project-blueprints/web-desktop-exe/`、`templates/shared/main.py` 与 `launcher.py`、打包/桌面壳/UI 质检脚本（`build_*`、`bootstrap_project.*`、`ui_window_verify.py`、`ui_automate.py`、`run_ui_verify.bat`、`gen_launchers.py`、`sync_examples.sh`、`release_gate.py`、`check_refs.sh` 等）与旧备份 `SKILL.md.bak.*`。
+- 保留 FastHTML 后端能力：`fasthtml-refs/` 官方上下文、`12-fasthtml-fastapi.md`、无头 HTML 质检（`ui_audit.py` / `ui_headless_verify.py`）、路由卫生、测试文化（`09-Check&Test&Debug/`）、架构参考（`architecture/`）。
+
 ## 1.9.0 (2026-09-01)
 
 ### 重构
@@ -11,7 +18,7 @@
 - **代码与结构原则新增「TDD 铁律（测试驱动开发，必须）」章节**：明确红-绿-重构循环（Red→写失败测试 / Green→写最少代码让测试通过 / Refactor→优化结构且测试仍全绿）、核心原则（测试先行 / 小步快跑 / 测试即文档 / 回归保障）、好处（代码质量 / 设计更优 / 减少调试 / 重构有信心 / 需求清晰），并与本技能工作流衔接：test-first、Prove-It、pytest 只管逻辑、全量 pytest+HTML 审计非零即阻断。
 
 ### 重构
-- **SKILL.md「工作流融合」重构**：删除独立的「目录结构与主题路由」路由章节与「各步骤产出物清单」表格（路由表/清单表易分叉、易被略过），将五目录参考文件（`architecture/` 18 章、`fasthtml-refs/` 4 文件、`packaging/` 8 文件、`pywebview-examples/` 59 脚本、`09-Check&Test&Debug/` 12 文件）的「文件→用途→查阅时机」及产出物/验收标准**全部内联到工作流 ①→⑨ 对应步骤**（新增「分步执行详解」小节），以工作流为唯一可靠主线。
+- **SKILL.md「工作流融合」重构**：删除独立的「目录结构与主题路由」路由章节与「各步骤产出物清单」表格（路由表/清单表易分叉、易被略过），将五目录参考文件（`architecture/` 18 章、`fasthtml-refs/` 4 文件、`09-Check&Test&Debug/` 12 文件）的「文件→用途→查阅时机」及产出物/验收标准**全部内联到工作流 ①→⑨ 对应步骤**（新增「分步执行详解」小节），以工作流为唯一可靠主线。
 
 ## 1.7.0 (2026-08-30)
 
@@ -77,7 +84,7 @@
 fasthtml-desktop 质量门禁与防回归加固（实战复盘：夹具对齐与统一发布门禁）
 
 ### 新增（门禁 / 防回归）
-- `scripts/release_gate.py` — 统一发布门禁编排器：把 pytest / check_routes / check_routes_linkage /（可选 UI 视觉质检 `ui_window_verify.py`）/ verify_imports / check_refs 串成一条流水线，**全绿才放行**（required 步骤非零即整体非零，CI 可直接用）。UI 质检为 pywebview 原生窗口（零额外浏览器、零浏览器授权），不卡强拦。
+- `scripts/release_gate.py` — 统一发布门禁编排器：把 pytest / check_routes / check_routes_linkage / verify_imports / check_refs 串成一条流水线，**全绿才放行**（required 步骤非零即整体非零，CI 可直接用）。【3.0.0 已随桌面壳一并移除】
 - `scripts/fixture_schema_helper.py` — 测试夹具与 db schema 对齐助手（根治「fixture rot」：insert 字典引用不存在的列导致整批测试静默失败）；自带自测，兼容 fastlite/dbc4/dataclass/pydantic。
 - `references/12-fixture-alignment.md` — 夹具对齐强制规则与落地指南。
 
@@ -98,9 +105,9 @@ fasthtml-desktop 技能全量审计与改进（第二轮）。
 - 移除 `SKILL_IMPROVEMENT_REPORT.md`（108KB 审计工作文档，改进已全部落地）
 
 ### 新增（第二轮审计补全 — 2026-07-17）
-- `templates/project-blueprints/web-desktop-exe/src/dev_main.py.tmpl` — 开发模式入口（热重载+浏览器预览）
+- `templates/project-blueprints/web-desktop-exe/src/dev_main.py.tmpl` — 开发模式入口（热重载+浏览器预览）【已随 3.0.0 移除】
 - `references/05-project-structure.md` 增加嵌套包方案 B + 约束例外 + 验证方法
-- `references/06-pywebview-shell.md` 增加使用场景速查表 + 常用组合 + v5/v6 版本差异
+- `references/06-pywebview-shell.md` 增加使用场景速查表 + 常用组合 + v5/v6 版本差异【已随 3.0.0 移除】
 
 ### 新增
 - `docs/delivery-checklist.md` — 标准化交付清单模板（R-12）
@@ -121,7 +128,7 @@ fasthtml-desktop 技能全量审计与改进（第二轮）。
 - **SKILL.md**：工作流增加已有项目分支（R-07）；步骤⑨引用交付清单（R-12）；最低执行清单重写为 16 项×工作流步骤映射表（F-SKILL-05）；产出物清单表（R-16）；CSS 内联铁律改为分层策略（R-02）
 - **08-quality-check.md**：语法检查增加 UTF-8 编码（R-03）；增加修改后导入测试 §1b（R-21）；冒烟测试增加业务路径验证和 CDN 可用性检测（诊断模式，非阻断条件）（R-18）；增加方案 D HTML 结构验证（R-19）
 - **03-ui-design.md**：CSS 框架选型增加离线可用维度（R-02）
-- **04-agent-execution-and-env.md**：依赖清单补全 requests/pydantic + 常用业务依赖表（R-11）；新增 pywebview 版本验证和功能对照表（F-SKILL-06）
+- **04-agent-execution-and-env.md**：依赖清单补全 requests/pydantic + 常用业务依赖表（R-11）【桌面壳版本验证表已随 3.0.0 移除】
 - **01-need-discovery.md**：场景路由表增加 API 查询型路由 + MoSCoW 优先级（R-08）
 - **02-architecture.md**：新增架构设计产出物章节（含路径表+检查清单）（F-02-02）；业务流示例增加通用场景映射参考（F-02-03）；图生成指南改为"所有图类型强制交付物"（F-02-04）
 - **main.py.tmpl**：支持嵌套包路径 + wait_for_server + 优雅退出（R-04）
@@ -135,7 +142,7 @@ fasthtml-desktop 技能全量审计与改进（第二轮）。
 
 ## 1.0.0 (2026-07-16)
 
-fasthtml-desktop 技能初始版本。整合 FastHTML + pywebview + PyInstaller 技术栈，提供完整的桌面 EXE 开发全生命周期技能。覆盖从需求澄清、架构设计、环境准备、项目初始化、界面设计、编码、验证到打包交付的 9 步工作流。
+fasthtml-desktop 技能初始版本。整合 FastHTML 技术栈的桌面应用开发技能【桌面壳部分已随 3.0.0 移除】。覆盖从需求澄清、架构设计、环境准备、项目初始化、界面设计、编码、验证到打包交付的 9 步工作流。
 
 ### 核心文件
 - `SKILL.md` — 技能主文件（工作流 + 铁律 + 命令规则）

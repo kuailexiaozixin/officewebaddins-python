@@ -2,14 +2,14 @@
 
 用 **Python** 从零开发 **Office Web 加载项（Add-in）** 并打包成 **Windows 单文件 EXE** 的 Agent Skill。让 LLM 或开发者无需安装 Python/Node 即可在 Excel / Word / PowerPoint / Outlook / OneNote / Visio 中交付即装即用的加载项（任务窗格、功能区命令、事件、对话框、SSO）。
 
-> 这是一份面向 **Agent（LLM 工具调用）** 的技能定义，而非普通库。SKILL.md 定义了完整的八步工作流与门禁质检标准；`references/` 提供逐环节方法论，`scripts/` 提供可复用的自动化工具。
+> 这是一份面向 **Agent（LLM 工具调用）** 的技能定义，而非普通库。SKILL.md 定义了完整的九步工作流（S1→S9）与门禁质检标准；`references/` 提供逐环节方法论，`scripts/` 提供可复用的自动化工具。
 
 ---
 
 ## 能力概览
 
 - **Python 全栈**：前端 HTML/JS + Python 后端（FastAPI / Flask / Django 均可用），全程本地离线。
-- **S0→S8 工作流**：规划 → 宿主 → 后端 → 清单 → 前端 → HTTPS → 侧载 → 测试 → 打包，带门禁质检。
+- **S0→S9 工作流**：规划 → 宿主 → 后端 → 清单 → 前端 → HTTPS → WebView2 → 侧载 → 测试 → 打包，带门禁质检。
 - **单文件 EXE**：PyInstaller 将加载项打成自解压单 EXE，用户双击即用，无需 Python/Node。
 - **原生功能**：任务窗格、功能区命令、自定义函数、事件、对话框、上下文选项卡、SSO。
 - **自动化验证**：`scripts/` 提供清单校验、图标尺寸校验、Office COM 宿主验证、功能区验证、烟雾测试等工具。
@@ -18,7 +18,7 @@
 
 ```
 OfficeWebAddIns-Python/
-├── SKILL.md               # 技能主定义（S0 规划 → S8 打包，含门禁）
+├── SKILL.md               # 技能主定义（S0 规划 → S9 打包，含门禁）
 ├── docs/                  # 审计与排障文档（troubleshooting 等）
 ├── references/            # 逐环节方法论（00-15 篇）
 ├── scripts/               # 可复用自动化工具（构建/校验/COM验证/打包）
@@ -49,7 +49,7 @@ OfficeWebAddIns-Python/
 
 1. 将本技能安装到你的 Agent 技能目录（如 `serverdir/user_skills/OfficeWebAddIns-Python`）。
 2. 参考 `SKILL.md` 的 S0 门禁流程做任务规划。
-3. 按 S1→S8 逐步开发，每个阶段用 `scripts/` 中对应工具做质检（如 `validate_manifest.py`、`check_icon_sizes.py`、`verify_office_host.py`）。
+3. 按 S1→S9 逐步开发，每个阶段用 `scripts/` 中对应工具做质检（如 `validate_manifest.py`、`check_icon_sizes.py`、`verify_office_host.py`）。
 
 ## 原创示例
 

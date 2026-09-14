@@ -3,8 +3,8 @@ name: OfficeWebAddIns-Python
 description: >-
   用 Python 从零做 Office Web 加载项（Add-in：运行在 Excel/Word/PowerPoint/Outlook/OneNote/Visio
   内的 Web 应用，前端 HTML/JS + Python 后端）并打包成 Windows 单文件 EXE，双击即用、用户端无需装
-  Python/Node。覆盖任务窗格、功能区命令、事件、对话框、SSO 等形态。工作流：S0 规划 → S1-S8 八步
-  （宿主→后端→清单→前端→HTTPS→侧载→测试→打包），全程本地离线，无需 Node.js/云托管/应用商店。
+  Python/Node。覆盖任务窗格、功能区命令、事件、对话框、SSO 等形态。工作流：S0 规划 → S1-S9 九步
+  （宿主→后端→清单→前端→HTTPS→WebView2→侧载→测试→打包），全程本地离线，无需 Node.js/云托管/应用商店。
   触发语："用 Python 做 Office 加载项/插件"、"Python 写 Excel/Word/PPT 插件"、"把加载项打包成
   EXE"。不适用：VBA/.xlam 传统插件、上架微软应用商店的加载项。
 agent_created: true
@@ -12,7 +12,7 @@ agent_created: true
 
 # OfficeWebAddIns-Python
 
-## 工作流（一条路径：S0 规划 → S8 打包）
+## 工作流（一条路径：S0 规划 → S9 打包）
 
 **本技能解决什么**：不用 Node.js / 云托管 / 应用商店，用 Python 在本机起 HTTPS 服务，从零做 Office Web 加载项，并打包成单文件 Windows EXE（双击即用，用户端无需装 Python/Node）。覆盖 Excel、Word、PowerPoint、Outlook、OneNote、Visio 全部宿主；后端框架不限（FastHTML 默认，Flask/FastAPI/Django/Streamlit/http.server 皆可）。
 
@@ -20,7 +20,7 @@ agent_created: true
 
 1. **前后端分离**：前端（`webroot/`）只跑在 Office 内置 WebView2 里用 Office.js 读写文档；后端（`src/`，任意 Python 框架）只起 HTTPS、送静态文件、提供薄 `/api`，**绝不**调宿主接口——文档变更只发生在前端（职责边界见 `references/04`）。
 2. **单一目录结构（无路线分叉）**：无论「复制构建产物进 `webroot/`」还是「从零手写前端」，产物都是同一套结构，差异只在 `webroot/` 内容来源与后端框架代码。
-3. **一条路径八个步骤**：S1→S8 顺序推进、逐步验收，每步对应一个官方阶段（见下表），细节与契约见对应 `references/` 节点。
+3. **一条路径九个步骤**：S1→S9 顺序推进、逐步验收，每步对应一个官方阶段（见下表），细节与契约见对应 `references/` 节点。
 
 **工程目录（全技能唯一真相源，所有步骤共用）**：
 
@@ -49,7 +49,7 @@ agent_created: true
 
 > 两处官方页面未随包落地（商店认证策略、清单版本升级说明），如涉及按需自行处理；`includes/` `excludes/` 为文档嵌入片段，不单独读、参与检索。每步末尾的「**官方支撑**」给出该步的官方权威依据，**先读再动手**。
 
-**八步概览**：
+**九步概览**：
 
 | 步骤          | 对应官方阶段                    | 做什么                  | 本步产物                                    |
 | ----------- | ------------------------- | -------------------- | --------------------------------------- |
@@ -58,9 +58,10 @@ agent_created: true
 | S3 清单       | App package and manifest  | 编写清单                 | `manifest.xml`                          |
 | S4 UI/UX    | UI and UX                 | 前端界面（任务窗格 + 命令 + 事件） | `webroot/taskpane.html`(+js/css)        |
 | S5 本地 HTTPS | Setup and run             | 准备自签证书               | `certs/` + `src/cert_manager.py`        |
-| S6 侧载       | Test and debug → Sideload | 注册加载项                | 注册表 `WEF\Developer\{GUID}`              |
-| S7 测试与调试    | Test and debug            | 自动化门禁 + 本机排障         | `test-result.json`(passed)              |
-| S8 打包发布     | Publish                   | 打包单文件 EXE            | `dist/<AddinName>.exe`                  |
+| S6 宿主 WebView2 | Setup and run → WebView2  | WebView2 运行环境（检查/信任/放行）  | WebView2 就绪 + 环回豁免（见 `references/09`）|
+| S7 侧载       | Test and debug → Sideload | 注册加载项                | 注册表 `WEF\Developer\{GUID}`              |
+| S8 测试与调试    | Test and debug            | 自动化门禁 + 本机排障         | `test-result.json`(passed)              |
+| S9 打包发布     | Publish                   | 打包单文件 EXE            | `dist/<AddinName>.exe`                  |
 
 ### 第一步 — 选定宿主与范围（S1, Plan）
 
@@ -92,11 +93,11 @@ agent_created: true
 
 **官方支撑**：
 
-- 先看官方开发流程总览 → `develop/develop-overview.md`（开发总览，理解官方 S1→S8 对应阶段）；官方环境搭建看 `overview/set-up-your-dev-environment.md`（官方用 Node/Yeoman，本技能用 FastHTML 替代，只取其流程认知）。
+- 先看官方开发流程总览 → `develop/develop-overview.md`（开发总览，理解官方 S1→S9 对应阶段）；官方环境搭建看 `overview/set-up-your-dev-environment.md`（官方用 Node/Yeoman，本技能用 FastHTML 替代，只取其流程认知）。
 - 想照官方快速开始样例 → [[节点 ① 官方文档库]] 的 `quickstarts/`（`excel-quickstart-jquery.md` / `excel-quickstart-react.md` / `excel-custom-functions-quickstart.md` / `excel-quickstart-vs.md`、`word-quickstart-yo.md`、`powerpoint-quickstart-yo.md` / `powerpoint-quickstart-vs.md`、`outlook-quickstart-yo.md` / `outlook-quickstart-vs.md`、`onenote-quickstart.md`、`project-quickstart.md`、`fluent-react-quickstart.md`），看官方工程怎么起。
 - 了解官方工具链（对照参考）→ `develop/yeoman-generator-overview.md`（官方脚手架）、`develop/agents-toolkit-overview.md`（Copilot 智能体接入）、`develop/import-teams-toolkit.md`（Teams 工具包导入）、`develop/develop-add-ins-vscode.md` / `develop/develop-add-ins-visual-studio.md`（IDE 开发）、`develop/get-javascript-intellisense-in-visual-studio.md`（智能提示）、`develop/convert-javascript-to-typescript.md`（JS→TS）、`develop/develop-office-add-ins-for-the-ipad.md`（iPad 特殊要求）——本技能后端用 Python，工具链仅作对照。
 - 想参考官方 VS 工程骨架 → `Office-Add-in-samples/Templates/`（`Excel.MVCAddInTemplate` / `Word.MVCAddInTemplate` / `PowerPoint.MVCAddInTemplate` / `Outlook.MVCAddInTemplate` 四个 MVC 模板 + `readme-template.md`，仅作结构对照，本技能用 FastHTML 替代）。
-- FastHTML 后端开发（本技能默认框架）→ `fasthtml-support/references/fasthtml-refs/fasthtml-llms-ctx.txt`（FastHTML 官方 LLMs 上下文，**写任何 FastHTML 代码前必读**）、`fasthtml-support/references/12-fasthtml-fastapi.md`（与 FastAPI 语法差异）、`fasthtml-support/templates/project-blueprints/web-desktop-exe/`（项目蓝图，结构对照）、`fasthtml-support/scripts/`（构建/质检脚本，对照参考；pywebview 桌面壳部分与本技能 WebView2 模式不同）。
+- FastHTML 后端开发（本技能默认框架）→ `fasthtml-support/references/fasthtml-refs/fasthtml-llms-ctx.txt`（FastHTML 官方 LLMs 上下文，**写任何 FastHTML 代码前必读**）、`fasthtml-support/references/12-fasthtml-fastapi.md`（与 FastAPI 语法差异）、`fasthtml-support/scripts/`（无头 HTML 质检等脚本，对照参考）。
 - 工程结构拿不准时直接照抄 → [[节点 ③ 示例代码库]] 的 `Samples/hello-world/`（最简）或 `Samples/auth/`（带认证登录），取其目录组织与清单写法，后端换成 Python。
 - 进阶与试 API → `tutorials/`（`excel-tutorial.md`、`excel-tutorial-create-custom-functions.md`、`share-data-and-events-between-custom-functions-and-the-task-pane-tutorial.md`（自定义函数与任务窗格共享运行时）、`word-tutorial.md`、`outlook-tutorial.md`、`powerpoint-tutorial-yo.md` / `powerpoint-tutorial-vs.md`、`first-run-experience-tutorial.md`（首启体验）、`migrate-vsto-to-office-add-in-shared-code-library-tutorial.md`（VSTO 共享代码库迁移））；用 Script Lab 在线试 API → `overview/explore-with-script-lab.md`、`overview/create-an-office-add-in-from-script-lab.md`（从 Script Lab 生成工程）。
 
@@ -158,7 +159,7 @@ agent_created: true
 
 ### 第五步 — 准备本地 HTTPS 证书（S5, 框架无关）
 
-**解决什么**：Office 要求 SourceLocation 必须是 `https://`；生成并信任自签证书。**何时做**：能起服务前。**关联节点**：`assets/cert_manager.py`（`ensure_certs()` 运行时生成，SAN 含 localhost+127.0.0.1；开发期也可直接调 `scripts/cert_manager.py`）、`references/09`（证书信任/环回/WebView2 专属坑）、`references/04`（HTTPS 契约细节）、`references/10`（冻结/开发三态路径，治 bug #10 根因）。
+**解决什么**：Office 要求 SourceLocation 必须是 `https://`；生成并信任自签证书。**何时做**：能起服务前。**关联节点**：`assets/cert_manager.py`（`ensure_certs()` 运行时生成，SAN 含 localhost+127.0.0.1；开发期也可直接调 `scripts/cert_manager.py`）、`references/09`（WebView2 操作指引：证书信任/环回/运行时检查）、`references/04`（HTTPS 契约细节）、`references/10`（冻结/开发三态路径，治 bug #10 根因）。
 
 `src/main.py` 首次以**管理员**运行把证书装进信任库并加 WebView2 环回豁免，之后普通双击即可。示例 `examples/PiForExcel/src/cert_manager.py` 是同款实现。
 
@@ -169,9 +170,27 @@ agent_created: true
 - 理解为什么必须 HTTPS → [[节点 ① 官方文档库]] 的 `develop/addressing-same-origin-policy-limitations.md`（同源策略限制——SourceLocation 必须 https 的原因）、`concepts/privacy-and-security.md`（隐私安全总览）。
 - WebView/浏览器环境 → `concepts/browsers-used-by-office-web-add-ins.md`（各宿主用哪个 WebView/浏览器版本，决定支持哪些 API）。
 - 第三方 Cookie 与信任域 → `develop/itp-and-third-party-cookies.md`（ITP/第三方 Cookie 限制）、`develop/trusted-domains.md`（通配符受信任域——跨域场景需要）。
-- 本机证书信任/环回豁免的实操细节 → 本技能 `references/09`（WebView2/证书/环回专属坑），与上述官方同源文档互为印证。
+- 本机证书信任/环回豁免的实操细节 → 本技能 `references/09`（WebView2 操作指引：信任/环回/运行环境，WebView2 主步骤见 S6），与上述官方同源文档互为印证。
 
-### 第六步 — 注册加载项（S6, 固化进 EXE 入口）
+### 第六步 — 宿主 WebView2 运行环境（S6, Setup and run → WebView2）
+
+**解决什么**：让宿主（Excel/Word/PPT）的 **WebView2** 能加载并显示任务窗格——加载项前端不是跑在普通浏览器里，而是跑在宿主进程内嵌的 WebView2 中（Windows 桌面 = WebView2 / Edge Chromium；macOS/iOS = WKWebView、Android = Chrome WebView、网页版 = iframe，仅认知，本技能只做 Windows）。**何时做**：证书就绪（S5）、首次侧载（S7）之前。**关联节点**：`references/09`（**WebView2 操作指引——本步唯一主文档**：平台映射 → 运行时检查 → 证书信任 → 环回豁免 → 加载 → 调试 → 清缓存，全链路 6 步工作流，官方仓库内容只介绍引用、本地实操坑全量补全）、`assets/cert_manager.py`（证书信任 + 环回豁免封装）、S7 侧载（WebView2 按 SourceLocation 实际导航）。
+
+**本步操作链（0→6，细节全部以 `references/09` 为准）**：
+
+0. **认知**：WebView2 = 加载项宿主浏览器。平台映射见官方 `concepts/browsers-used-by-office-web-add-ins.md`（各宿主用哪个 WebView/浏览器）。
+1. **运行时检查**：`C:/Program Files (x86)/Microsoft/EdgeWebView/Application/` 存在即已装；缺失装 Evergreen 常驻版。
+2. **证书信任**：自签证书装 `LocalMachine\Root`（WebView2 沙箱只认机器库），有效期 ≤398 天（本技能 365 天），管理员首跑 `install_cert_to_trust_store()`。
+3. **环回豁免**：管理员跑一次 `add_loopback_exemption()`（`CheckNetIsolation LoopbackExempt -a -n="microsoft.win32webviewhost_..."`）——WebView2 沙箱默认禁访 127.0.0.1。
+4. **加载**：S7 侧载后 WebView2 按 manifest SourceLocation 导航 `https://127.0.0.1:3141/...`（用 127.0.0.1 不用 localhost）。
+5. **调试**：本机加载项 WebView2 不暴露独立 CDP 端口 → 降级用 Office 运行时日志（`RuntimeLogging` 键）/ UIA（`verify_ribbon.py`）/ COM（`verify_excel_com.py`）。
+6. **清缓存**：按 guid 精确清 `%LOCALAPPDATA%\Microsoft\Office\16.0\Wef`，绝不 rmtree 整个 Wef；`Wef\webview2` 共享缓存默认不碰。
+
+**官方支撑**（只介绍引用，细节在 `references/09`）：平台与运行时 → `concepts/browsers-used-by-office-web-add-ins.md`、`testing/runtimes.md`、`develop/configure-your-add-in-to-use-a-shared-runtime.md`、`develop/loading-the-dom-and-runtime-environment.md`；调试 → `testing/debug-add-ins-using-devtools-edge-chromium.md`、`testing/debug-desktop-using-edge-chromium.md`、`testing/runtime-logging.md`、`reference/window-objects-unsupported-in-add-ins.md`；侧载/清缓存 → `testing/sideload-office-add-ins-for-testing.md`、`testing/clear-cache.md`；清单运行时元素 → 节点 ② `docs/manifest/runtime.md`、`docs/manifest/runtimes.md`。
+
+> **⚠ WebView2 ≠ pywebview**：Office 加载项的 WebView2 是**宿主进程内嵌浏览器**（`msedgewebview2.exe`），由 Office 拉起、不经 Python 代码；Python 侧没有任何 `import webview`。pywebview（`import webview` 的第三方库）与本技能无关、已全库移除。二者同名易混，认准：本技能上下文里的 WebView 一律指 Office 宿主 WebView2。
+
+### 第七步 — 注册加载项（S7, 固化进 EXE 入口）
 
 **解决什么**：把加载项注册到宿主「我的加载项 → 开发者加载项」，并**用 sideload 容器启动宿主**（Ribbon 命令渲染的必要条件）。**何时做**：证书就绪、能侧载时。**关联节点**：`assets/installer.py`（`install_addin()` 解析 GUID/宿主，写注册表 `HKCU\Software\Microsoft\Office\WEF\Developer\{GUID}` 并复制 manifest 到 `%LOCALAPPDATA%\<Name>\`）、`assets/sideload_container.py`（**生成 sideload 容器 .xlsx**，`launch_host()` 用它启动宿主）、`assets/main.py`（统一 EXE 入口，安装链固化：`证书信任→环回豁免→install_addin()→生成容器→起服务→开宿主`）、`scripts/sideload.py`（手动侧载等价脚本）、`references/05`（注册表/目录机制、环境搭建）、`references/12-delivery-checklist.md`（分发验收）。
 
@@ -183,9 +202,9 @@ agent_created: true
 
 - 理解侧载机制 → [[节点 ① 官方文档库]] 的 `testing/sideload-office-add-ins-for-testing.md`（本机侧载总述）、`testing/sideload-add-in-with-unified-manifest.md`（统一清单侧载，对照）、`testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins.md`（网络共享目录侧载）、`testing/sideload-office-add-ins-for-testing.md`（Web 端）、`testing/sideload-an-office-add-in-on-mac.md` / `testing/sideload-an-office-add-in-on-ipad.md`（其他平台，对照）。
 - 清缓存与卸载 → `testing/clear-cache.md`（Office 缓存清理，改代码不生效时先做）、`testing/uninstall-add-in.md`（卸载）。
-- sideload 容器（`xl/webextensions/webextension.xml`）的结构出处与官方调试机制对照 → 本技能 `docs/troubleshooting.md` 第十一章（容器启动是 Ribbon 命令渲染的必要条件，见 S6 侧载机制）。
+- sideload 容器（`xl/webextensions/webextension.xml`）的结构出处与官方调试机制对照 → 本技能 `docs/troubleshooting.md` 第十一章（容器启动是 Ribbon 命令渲染的必要条件，见 S7 侧载机制）。
 
-### 第七步 — 测试与调试（S7, Test and Debug）
+### 第八步 — 测试与调试（S8, Test and Debug）
 
 **质量体系三层心智图（Check / Test / Debug，唯一参照）**：
 
@@ -202,9 +221,9 @@ agent_created: true
 
 > **坑沉淀（遇到坑必做）**：排障性/环境相关/项目特有的坑 → 写入 `docs/troubleshooting.md`；只有「任何加载项开发前都必须知道、不先懂就会把方向做反」的核心主干坑才写进 SKILL.md 对应步骤——写前先自问「这是核心主干吗？」。
 
-**解决什么**：零人工跑通官方「测试与调试」七项（Sideload / Clear cache / Debug / Uninstall / Runtime logging / onReady / Function command）。**何时做**：每轮改动后、打包前。**关联节点**：`references/11`（七项完整流程、诚实门禁语义、CDP 边界）、`references/09`（证书/环回/WebView2 高频坑）、`docs/troubleshooting.md`（端口碰撞、CDP 边界、运行时、调试器对话框）。
+**解决什么**：零人工跑通官方「测试与调试」七项（Sideload / Clear cache / Debug / Uninstall / Runtime logging / onReady / Function command）。**何时做**：每轮改动后、打包前。**关联节点**：`references/11`（七项完整流程、诚实门禁语义、CDP 边界）、`references/09`（WebView2 操作指引：证书/环回/调试/清缓存）、`docs/troubleshooting.md`（端口碰撞、CDP 边界、运行时、调试器对话框）。
 
-**七道门禁（脚本在** **`scripts/`，示例同款在** **`examples/PiForExcel/scripts/`** **可直接跑；S7 每道门禁都须跑绿才能进下一步）**
+**七道门禁（脚本在** **`scripts/`，示例同款在** **`examples/PiForExcel/scripts/`** **可直接跑；S8 每道门禁都须跑绿才能进下一步）**
 
 * **HTTP 冒烟** `smoke_test.py`：校验 manifest、起 HTTPS、确认 `/api/health` 与 `/taskpane.html` 双 200、页含 office.js，产出 `test-result.json`。`--app-module app`（ASGI 快捷）或 `--entry src/main.py`（框架无关）。
 
@@ -233,9 +252,9 @@ agent_created: true
 - 排错手册 → `testing/testing-and-troubleshooting.md`（用户侧）、`testing/troubleshoot-development-errors.md`（开发侧）、`testing/troubleshoot-event-based-and-spam-reporting-add-ins.md`（事件加载项）、`testing/troubleshoot-manifest.md`（清单校验）、`develop/troubleshoot-sso-in-office-add-ins.md`（SSO）、`develop/use-sso-in-event-based-activation.md`（事件激活 SSO/CORS）；宿主排错见 `excel/excel-add-ins-troubleshooting.md`、`outlook/troubleshoot-outlook-add-in-activation.md`、`word/word-add-ins-troubleshooting.md`。
 - 测试方法学 → `testing/unit-testing.md`（单元测试）、`develop/usability-testing.md`（可用性测试）、`concepts/resource-limits-and-performance-optimization.md`（性能）。
 
-### 第八步 — 打包成单文件 EXE（S8, 框架无关）
+### 第九步 — 打包成单文件 EXE（S9, 框架无关）
 
-**解决什么**：把后端（任意框架）、证书逻辑、清单、`webroot/` 打成一个 `.exe`，用户双击即用。**何时做**：门禁通过后。**关联节点**：`scripts/build_exe.py`（`--entry src/main.py --name MyAddin`，打包前自动跑冒烟门禁，不过则中止）、`references/13-packaging.md`（构建细节/各框架命令/`--windowed`/冻结路径）、`references/14-delivery-template.md`（用户交付说明模板）、`references/12-delivery-checklist.md`（交付验收清单）、`references/10`（冻结态 `sys._MEIPASS` 路径）。
+**解决什么**：把后端（任意框架）、证书逻辑、清单、`webroot/` 打成一个 `.exe`，用户双击即用。**何时做**：门禁通过后。**关联节点**：`scripts/build_exe.py`（`--entry src/main.py --name MyAddin`，打包前自动跑冒烟门禁，不过则中止）、`references/13-packaging.md`（构建细节/各框架命令/`--windowed`/冻结路径/PyInstaller 深度指南：参数、路径适配、排障、加固）、`references/14-delivery-template.md`（用户交付说明模板）、`references/12-delivery-checklist.md`（交付验收清单）、`references/10`（冻结态 `sys._MEIPASS` 路径）。
 
 卸载链路 `dist/<Name>.exe --uninstall`（见 `assets/uninstall.py`）；开发一键 `assets/启动.bat` / `assets/卸载.bat`（复制到项目根，禁止手改）。示例 `examples/PiForExcel/scripts/build_exe.py` 生成该示例的 `dist/*.exe`。
 

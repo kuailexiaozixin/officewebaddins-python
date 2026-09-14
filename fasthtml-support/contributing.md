@@ -23,7 +23,6 @@
 4. 保持三条铁律不被破坏：
    - 写 FastHTML 代码前必读 `references/fasthtml-refs/fasthtml-llms-ctx.txt`（HARD-GATE）
    - 质量门禁（路由联动检查 + 引用检查 + 无头 UI 验证）必须通过
-   - 跨平台构建脚本保持可用（Win/macOS/Linux）
 5. 提交信息简洁清晰，描述改动意图。
 
 ## 安全
@@ -32,5 +31,5 @@
 
 ## 开发环境
 
-- 技术栈：FastHTML + pywebview + HTMX + PyInstaller（详见 `README.md`）
+- 技术栈：FastHTML + HTMX + uvicorn（详见 `README.md`）
 - 本地可运行 `scripts/` 下的校验脚本做回归验证。

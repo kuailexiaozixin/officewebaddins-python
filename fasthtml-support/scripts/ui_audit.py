@@ -170,7 +170,7 @@ def audit_page(url: str, html: str | None = None, ignore: set | None = None) -> 
     # 正确实现应内嵌 <svg>/<img>/<use> 或字体图标 class；若容器里只有裸英文字符串（图标名），
     # 说明把图标名当文本渲染了（本项目的真实 bug：Span("dashboard", cls="nav-icon") →
     # 显示成 "dash仪表盘d" 与中文标签重叠）。HTML 合法、HTTP 200，纯文本审计看不到，
-    # 必须靠此规则 + pywebview 原生窗口视觉质检（ui_window_verify.py）兜底。
+    # 必须靠此规则兜底。
     ICON_CONTAINER_RE = re.compile(
         r"(^|[\s_-])(nav-?icon|icon|menu-?icon|sidebar-?icon|btn-?icon)([\s_-]|$)",
         re.I,

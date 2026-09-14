@@ -56,7 +56,7 @@ uv run myapp
 
 > 适用于 FastHTML 桌面应用的所有 UI 页面。
 >
-> **执行方式**：纯 Python 审计（无需 Node.js）：`python scripts/ui_audit.py http://127.0.0.1:PORT`；有窗口环境时再叠加 pywebview 原生窗口视觉质检（见 `../Test/03-smoke-and-delivery.md` 测试项五）。
+> **执行方式**：纯 Python 审计（无需 Node.js）：`python scripts/ui_audit.py http://127.0.0.1:PORT`；必要时叠加 `ui_headless_verify.py` 无头结构验证（见 `../Test/04-ui-tools.md`）。
 
 每次 UI 代码写入后，按顺序执行以下检查。
 

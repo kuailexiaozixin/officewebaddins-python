@@ -8,7 +8,7 @@ fasthtml 是**HTML 优先**的框架——它的 `FastHTML` 类继承自 `Starle
 > **不兼容 FastAPI 语法**；FastHTML 不是用来创建 API 服务的。
 
 但桌面应用（fasthtml-desktop 场景）有时需要同时提供：
-- **HTML 页面**（由 fasthtml 渲染，pywebview 展示）
+- **HTML 页面**（由 fasthtml 渲染，供浏览器/宿主任务窗格展示）
 - **RESTful API**（供外部系统/插件/前后端分离调用）
 - **自动生成 OpenAPI 文档**（便于 API 消费者接入）
 
@@ -185,7 +185,7 @@ FastAPI 子应用**自动生成** OpenAPI 文档，无需额外配置：
 | 场景 | 说明 |
 |---|---|
 | **本地 HTTP API** | 桌面应用需对外暴露 RESTful 接口（如被其他工具调用） |
-| **前后端分离** | 前端用 pywebview 加载 HTML，后端用 FastAPI 提供数据接口 |
+| **前后端分离** | 前端（浏览器/宿主任务窗格）加载 HTML，后端用 FastAPI 提供数据接口 |
 | **插件系统** | 第三方插件通过 API 与桌面应用交互 |
 | **调试/运维** | 通过 Swagger UI 直接在浏览器中调试接口 |
 
@@ -198,9 +198,8 @@ fasthtml-desktop 的标准启动链：
 ```
 
 `src/main.py` 内部调用 `serve()` 启动 uvicorn，同时提供 fasthtml 页面和 FastAPI 接口。
-pywebview 在 `launcher.py` 中启动，加载 `http://localhost:5001/` 页面。
 
-开发调试阶段也可直接运行 `python src/main.py`（跳过 launcher 的依赖预检）。
+开发调试阶段可直接运行 `python src/main.py`。
 
 ---
 
@@ -227,7 +226,7 @@ pywebview 在 `launcher.py` 中启动，加载 `http://localhost:5001/` 页面�
 - 各自注册各自的异常处理器。
 
 ### 6. CORS
-- 如果 API 被外部（非 pywebview 内）调用，需在 FastAPI 端添加 CORS 中间件。
+- 如果 API 被外部（非同源页面）调用，需在 FastAPI 端添加 CORS 中间件。
 - 在 `api_app` 上添加 `CORSMiddleware`，而非 fasthtml 的 `app`。
 
 ---

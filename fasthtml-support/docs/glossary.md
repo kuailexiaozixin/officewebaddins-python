@@ -90,11 +90,8 @@ PyInstaller 的构建配置文件（`MyApp.spec`），记录打包参数、hook 
 #### 冒烟测试（Smoke Test）
 打包后最基本的验证：确认 EXE 能启动、HTTP 服务可达、窗口句柄存在。
 
-### pywebview
-Python 库。把 Web 页面包装成原生桌面窗口（类似浏览器但没有地址栏）。
-
 ### PyInstaller
-Python 打包工具。把 Python 程序变成独立的 EXE 文件，对方不需要装 Python。
+Python 打包工具。把 Python 程序变成独立的 EXE 文件，对方不需要装 Python。【本包 3.0.0 起不涉及桌面打包】
 
 ### pip
 Python 的包安装工具，用于安装第三方库。
@@ -126,4 +123,4 @@ Virtual Environment，虚拟环境。隔离项目依赖，避免不同项目依�
 ## W
 
 ### WebView2
-微软 Edge 浏览器的渲染引擎，pywebview 用它来显示 Web 页面。Windows 10/11 系统自带。
+微软基于 Chromium 的嵌入式浏览器控件，Windows 10/11 系统自带。Office 加载项在 Windows 上的任务窗格/对话框即运行于宿主内嵌的 WebView2 中（见根 SKILL.md 架构铁律 1 与 `references/09-webview2-operations-guide.md`）。

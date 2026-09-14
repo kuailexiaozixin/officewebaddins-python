@@ -51,7 +51,7 @@ my-desktop-app/
 ├── .gitignore                ← 忽略规则
 ├── src/
 │   ├── __init__.py
-│   ├── main.py               ← ★ 应用入口（pywebview + uvicorn，基本不动）
+│   ├── main.py               ← ★ 应用入口（uvicorn 启动）
 │   ├── app.py                ← ★ 业务代码（FastHTML 路由 + 组件，你的主要工作区）
 │   ├── components/           ← 可复用的 FastTags 组件（可选）
 │   │   ├── __init__.py
@@ -60,9 +60,6 @@ my-desktop-app/
 │   ├── utils/                ← 工具函数（可选）
 │   │   ├── __init__.py
 │   │   └── helpers.py
-│   └── pyinstaller_hooks/    ← PyInstaller 元数据钩子
-│       ├── __init__.py
-│       └── hook-genai_prices.py
 ├── data/                     ← 运行时数据（SQLite 数据库等）
 │   └── .gitkeep
 ├── tests/                    ← 测试
@@ -75,7 +72,6 @@ my-desktop-app/
 ```mermaid
 flowchart LR
     main_py[main.py<br/>入口文件] -->|启动 uvicorn| fasthtml[FastHTML 服务]
-    main_py -->|打开窗口| pywebview[pywebview 桌面壳]
     fasthtml -->|调用| app_py[app.py<br/>业务路由与组件]
     app_py -->|使用| components[components/<br/>可复用组件]
     app_py -->|调用| utils[utils/<br/>工具函数]
@@ -84,9 +80,7 @@ flowchart LR
 #### main.py（入口层）
 
 负责：
-- 检测 `sys.frozen` 确定 BASE_DIR
 - 启动 uvicorn（`reload=False`）
-- 延迟 1.5 秒打开 pywebview 窗口
 - 提供优雅退出逻辑
 
 **此文件生成后基本不需要修改。**

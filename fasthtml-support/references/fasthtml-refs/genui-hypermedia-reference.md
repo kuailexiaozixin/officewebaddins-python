@@ -550,24 +550,13 @@ Plash 是 Answer.ai 的 FastHTML 托管服务（测试阶段），会把整个�
 >
 > 三个 demo 通过环境变量 `GENUI_DEMO=weather|your_color|hal9000` 切换（默认 `weather`）；桌面壳 `main.py` 用 `claudette_compat.py` 启动包装修复 claudette 的 `mk_ns` 多工具 bug 并接管 uvicorn 参数，**不修改全局 site-packages、也不改上游代码**。
 
-### 桌面化改造清单（kafkasl/genUI → 07-genui-weather）
-
-从原版 demo 到符合本技能规范的桌面示例，07 实际做了这些事：
-
-1. **加桌面壳、不拆上游**：上游每个 demo 的 `main.py` **原样保留**在 `weather/` `your_color/` `hal9000/` 子目录；外层新增 `main.py`（pywebview 外壳，含 `find_free_port()` / `wait_for_server()` / `SERVER_ONLY=1` 无头模式）与 `claudette_compat.py`（启动包装）。
-2. **LLM 接入（非离线兜底）**：桌面壳以极简 `.env` 加载（不引入第三方依赖）读取 `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN`（默认 DeepSeek 端点）或系统环境变量；不设 Key 时**页面可打开、对话会报错**——07 没有离线 mock 生成器，这不是缺陷。
-3. **三件套 `启动-*.bat`（GBK + CRLF）**：`启动-weather.bat` / `启动-your_color.bat` / `启动-hal9000.bat`，分别 `set GENUI_DEMO=...` 后复用 `templates/shared/launcher.py`（自动定位 Python、装依赖、探测 WebView2 Runtime）。bat 名由 `gen_launchers.py` 的 `BAT_NAME` 配置驱动，改名不会被同步工具覆盖。
-4. **双用途 README**：`README.md` 给人看、`README.genui.md` 保留上游原文，既是使用说明，也是给 Agent 看的复刻蓝图（问题→架构→关键代码→坑）。
-
 ### GenUI 与本技能其它章节的关系
 
 | 你要做的事 | 去看 |
 |-----------|------|
 | 理解「组件即工具」的写法 | 本文档 [静态 GenUI](#静态-genui天气卡片组件) + [Demo 1](#demo-1weather展示型-genui) |
-| 让组件在桌面窗口里跑起来 | `references/06-pywebview-shell.md` |
 | 处理端点的类型标注与表单解析 | `references/10-ft-handlers-typing.md` |
-| 打包成单文件 EXE | `references/08-packaging.md` + `references/packaging/01-core-workflow.md` |
-| 界面质检（pywebview 原生视觉） | `references/09-Check&Test&Debug/INDEX.md` |
+| 界面审计（无头 UI） | `references/09-Check&Test&Debug/INDEX.md` |
 
 ## 架构总结
 

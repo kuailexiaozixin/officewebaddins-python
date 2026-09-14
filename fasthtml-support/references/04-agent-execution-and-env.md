@@ -68,8 +68,6 @@ python -m venv .venv
 [project]
 dependencies = [
     "python-fasthtml>=0.6.0",  # Web 框架
-    "pywebview>=5.0",          # 桌面窗口壳
-    "pythonnet>=3.0",          # pywebview Edge 模式依赖
     "uvicorn>=0.30",           # FastHTML 生产运行
     "requests>=2.31",          # HTTP 客户端（API 调用、冒烟测试）
     "pydantic>=2.0",           # 数据模型验证
@@ -85,49 +83,36 @@ dependencies = [
 | `beautifulsoup4` | HTML 解析、网页抓取 | `uv add beautifulsoup4` |
 | `aiohttp` | 异步 HTTP（高并发爬取） | `uv add aiohttp` |
 
-### pywebview 版本与功能验证
+### 运行时依赖版本自检
 
-pywebview 为关键运行时依赖，打包前必须确认版本兼容：
-
-```bash
-python -c "import webview; print(f'pywebview {webview.__version__}')"
-# 预期输出：pywebview 5.x 或 6.x
-```
-
-不同 pywebview 版本对特定功能的支持差异：
-
-| 功能 | pywebview ≥5.0 | pywebview ≥6.0 | 验证命令 |
-|------|---------------|---------------|---------|
-| 基础窗口（Edge Chromium） | ✅ | ✅ | `python -c "import webview; webview.create_window('t', 'about:blank')"`（需 GUI）|
-| 多窗口 | ✅ | ✅ | `webview.create_window()` 多次调用 |
-| 系统托盘 | ⚠️ 有限支持 | ✅ 完整支持 | `python -c "import webview; print(hasattr(webview, 'tray'))"` |
-| JS 桥接 | ✅ | ✅ | `window.evaluate_js()` |
-| 文件对话框 | ✅ | ✅ | `webview.windows[0].create_file_dialog()` |
-| 调试模式（DevTools） | ✅ | ✅ | `webview.start(debug=True)` |
-| Cookie 管理 | ⚠️ 需手动 | ✅ `webview.Cookie` | `python -c "import webview; print(hasattr(webview, 'Cookie'))"` |
-
-如果运行环境中 pywebview 版本过低，升级命令：
+服务启动前确认关键依赖版本（环境健康检查）：
 
 ```bash
-uv add pywebview@latest
+python -c "import fasthtml; print('fasthtml', fasthtml.__version__)"
+python -c "import uvicorn; print('uvicorn', uvicorn.__version__)"
+python -c "import requests; print('requests', requests.__version__)"
 ```
 
-如果 pywebview 缺失 WebView2 运行时，安装 Edge WebView2 Runtime：
+依赖过低时的升级命令：
 
-```
-https://developer.microsoft.com/en-us/microsoft-edge/webview2/
-```
-
-打包所需 hidden-imports（`pyproject.toml` 中的 `[tool.pyinstaller]` 或 `.spec` 文件中添加）：
-
-```python
-hiddenimports = [
-    'clr',                                  # pythonnet
-    'webview.platforms.edgechromium',        # pywebview Edge
-    'webview.platforms.winforms',           # pywebview WinForms
-]
+```bash
+uv add python-fasthtml@latest uvicorn@latest
 ```
 
+前端页面由宿主（浏览器 / Office 任务窗格）内的 WebView2 渲染，WebView2 运行时由宿主提供；本地无宿主环境时，可在系统安装 [Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) 后直开浏览器验证。
+### 依赖与导入完整性自检
+
+发布前用 `scripts/verify_imports.sh` 核对所有 import 均有对应依赖：
+
+```bash
+bash scripts/verify_imports.sh <proj_dir>   # exit 0
+```
+
+扫描依赖漂移：
+
+```bash
+bash scripts/scan_deps.sh <proj_dir>
+```
 ### 中国网络环境
 
 涉及 `uv`、Python 与包安装时，默认先设置镜像再执行：
