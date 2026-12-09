@@ -3,22 +3,27 @@
 """OfficeWebAddIns-Python 技能上游快照同步器。
 
 用法：
-    python scripts/sync_upstream.py --check                  # 只检测漂移，不写盘
-    python scripts/sync_upstream.py                          # 同步有更新的上游
+    python scripts/sync_upstream.py --check                  # 检测 git 源漂移 + managed 完整性 + 一键脚本新鲜度，不写盘
+    python scripts/sync_upstream.py                          # 同步有更新的上游（git 源）
     python scripts/sync_upstream.py --force <id> [<id> ...]  # 强制重拉指定源
     python scripts/sync_upstream.py --only <id> [<id> ...]   # 只处理指定源
     python scripts/sync_upstream.py --tarball <id>=<path>    # 用本地 tar.gz 代替下载
+    python scripts/sync_upstream.py --launchers              # 从模板生成/重建一键启动·卸载脚本
+    python scripts/sync_upstream.py --launchers --check      # 只校验一键脚本是否为模板最新产物
 
 机制：
-  1. 读 manifest.json 的 sources（repo/ref/subpath/pinned_sha/local_dir）
-  2. 经 GitHub API 查询 ref 的 HEAD commit（失败降级 git ls-remote），与 pinned_sha 比对
+  1. 读 manifest.json：sources 为 git 源（repo/ref/subpath/pinned_sha/local_dir，含 preserve 保留本地文件）；
+     managed 为本地改造/自研目录（integrity 基线校验，不联网替换）；launchers 为一键脚本生成规格。
+  2. git 源：经 GitHub API 查询 ref 的 HEAD commit（失败降级 git ls-remote），与 pinned_sha 比对
   3. 从 codeload 下载固定 SHA 的 tarball（可选镜像兜底），解到临时 stage
-  4. 用 git tree API 的 blob SHA 校验文件集与内容，再原子替换 local_dir
+  4. 用 git tree API 的 blob SHA 校验文件集与内容（preserve 文件跳过校验并保留），再原子替换 local_dir
   5. 原子更新 manifest.json（保留 BOM）并追加 SYNCLOG.md
+  6. 一键脚本：launcher_templates/ 下的 .tpl 用 {{KEY}} 占位渲染，CRLF 写入各案例目录；
+     同步替换后可运行 --launchers 重建被覆盖的启动/卸载脚本。
 
 约束：
-  - 只写 local_dir、manifest.json、SYNCLOG.md、.sync_upstream/；绝不触碰
-    SKILL.md、assets/、docs/、references/、scripts/、examples/ReadMe.md、fasthtml-support/
+  - 只写 local_dir、manifest.json、SYNCLOG.md、.sync_upstream/、launchers 声明的脚本路径；绝不触碰
+    SKILL.md、assets/、docs/、references/、scripts/（模板本身除外）、examples/ReadMe.md、fasthtml-support/
   - local_dir 必须是固定目录名，不随上游版本变化；要切换跟踪点只改 ref
   - 上游文件变化后，SKILL.md/examples/ReadMe.md 里引用的路径与数量需人工复核
   - 凭证只从环境变量 GITHUB_TOKEN / GH_TOKEN 读取（可选），不打印、不落盘；
@@ -48,7 +53,8 @@ MANIFEST = SKILL_ROOT / "manifest.json"
 LOG = SKILL_ROOT / "SYNCLOG.md"
 STATE = SKILL_ROOT / ".sync_upstream"
 LOCK = STATE / "lock"
-UA = "officewebaddins-python-sync/1.0"
+LAUNCHER_TPL = SKILL_ROOT / "scripts" / "launcher_templates"
+UA = "officewebaddins-python-sync/1.1"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -211,6 +217,10 @@ def extract_tarball(tar_path: Path, stage: Path, subpath: str) -> None:
 
 
 def apply_keep(stage: Path, local_dir: Path, patterns: list[str]) -> set[str]:
+    """把本地文件覆盖进 stage。patterns 可匹配相对路径或文件名。
+
+    返回实际搬运的相对路径集合；这些文件在 verify_stage 中跳过 blob 校验。
+    """
     kept: set[str] = set()
     if not patterns or not local_dir.exists():
         return kept
@@ -220,10 +230,9 @@ def apply_keep(stage: Path, local_dir: Path, patterns: list[str]) -> set[str]:
         rel = path.relative_to(local_dir).as_posix()
         if any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch(path.name, p) for p in patterns):
             dst = stage / rel
-            if dst.exists():
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(path, dst)
-                kept.add(rel)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, dst)
+            kept.add(rel)
     return kept
 
 
@@ -239,7 +248,8 @@ def verify_stage(stage: Path, tree: dict[str, tuple[str, str]], kept: set[str]) 
     }
     expected = set(tree)
     missing = sorted(expected - actual)
-    extra = sorted(actual - expected)
+    # kept 文件是本地保留项（可能 upstream 里没有），不算多余
+    extra = sorted((actual - expected) - kept)
     if missing or extra:
         raise SyncError(
             f"stage 文件集不符（缺 {len(missing)}，多 {len(extra)}）："
@@ -335,27 +345,159 @@ def parse_tarball_args(values: list[str]) -> dict[str, Path]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# 一键启动 / 卸载脚本生成（launchers）
+# ---------------------------------------------------------------------------
+
+def render_template(name: str, params: dict) -> str:
+    """用 {{KEY}} 占位渲染 .tpl；未知占位留空，渲染结果统一 CRLF。"""
+    tpl_path = LAUNCHER_TPL / name
+    if not tpl_path.is_file():
+        raise SyncError(f"一键脚本模板缺失：{tpl_path}")
+    text = tpl_path.read_text(encoding="utf-8")
+    for key, value in params.items():
+        text = text.replace("{{" + key + "}}", str(value))
+    text = re.sub(r"\{\{[A-Z_]+\}\}", "", text)
+    text = text.replace("\r\n", "\n").replace("\n", "\r\n")
+    return text
+
+
+def launcher_targets(item: dict) -> list[tuple[str, str]]:
+    """返回 [(模板文件名, 目标脚本名)]。"""
+    kind = item.get("kind", "python")
+    if kind == "python":
+        return [("python-start.bat.tpl", "启动.bat"),
+                ("python-uninstall.bat.tpl", "卸载.bat")]
+    if kind == "node":
+        return [("node-start.bat.tpl", "启动.bat"),
+                ("node-uninstall.bat.tpl", "卸载.bat")]
+    raise SyncError(f"未知 launcher kind：{kind}（{item.get('id')}）")
+
+
+def launcher_params(item: dict) -> dict:
+    """把 manifest 里的项转成模板参数（含 python 的 kill_stale 注释行）。"""
+    params = {
+        "APP": item.get("app", "Addin"),
+        "ENTRY": item.get("entry", "src/main.py"),
+        "CERT_NOTE": item.get("cert_note", ""),
+        "ADMIN_NOTE": item.get("admin_note", ""),
+        "EXTRA_ENV": item.get("extra_env", ""),
+        "KILL_STALE": item.get("kill_stale", ""),
+        "PORT": item.get("port", ""),
+    }
+    if item.get("kind", "python") == "python" and item.get("port") and not params["KILL_STALE"]:
+        port = item["port"]
+        params["KILL_STALE"] = (
+            f"REM ---- kill stale backend on port {port} ----\n"
+            'for /f "tokens=5" %%p in (\'netstat -ano ^| findstr "LISTENING" ^| findstr ":'
+            + str(port) + ' "\') do (\n'
+            f"    echo [INFO] Killing stale backend on port {port}: PID %%p\n"
+            "    taskkill /PID %%p /F >nul 2>nul\n"
+            ")\n"
+        )
+    return params
+
+
+def run_launchers(cfg: dict, check_only: bool, ids: set[str] | None = None) -> int:
+    """生成/校验一键脚本。返回漂移项数。"""
+    items = cfg.get("launchers", {}).get("items", [])
+    if ids:
+        items = [i for i in items if i["id"] in ids]
+        unknown = ids - {i["id"] for i in items}
+        if unknown:
+            raise SyncError(f"--launchers 含未知 id：{sorted(unknown)}")
+    if not items:
+        raise SyncError("launchers 配置为空")
+    drift = 0
+    for item in items:
+        d = (SKILL_ROOT / item["dir"]).resolve()
+        root = SKILL_ROOT.resolve()
+        if not str(d).startswith(str(root) + os.sep):
+            raise SyncError(f"launcher 目标目录越界：{item['dir']}")
+        params = launcher_params(item)
+        for tpl_name, target_name in launcher_targets(item):
+            rendered = render_template(tpl_name, params)
+            target = d / target_name
+            current = target.read_bytes() if target.exists() else b""
+            current_norm = current.replace(b"\r\n", b"\n")
+            want_norm = rendered.encode("utf-8").replace(b"\r\n", b"\n")
+            tag = "OK" if current_norm == want_norm else ("MISSING" if not target.exists() else "DRIFT")
+            print(f"[LAUNCHER {tag:7}] {item['id']:24} {target_name}")
+            if tag != "OK":
+                drift += 1
+                if not check_only:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(rendered.encode("utf-8"))
+                    print(f"  -> 已生成 {item['dir']}/{target_name}")
+    return drift
+
+
+def check_managed(cfg: dict) -> list[str]:
+    """校验 managed 目录的 integrity 基线，返回漂移 id 列表。"""
+    drift: list[str] = []
+    for item in cfg.get("managed", []):
+        sid = item["id"]
+        d = SKILL_ROOT / item["local_dir"]
+        integrity = item.get("integrity", {})
+        changed = []
+        for rel, want in integrity.items():
+            p = d / rel
+            if not p.exists():
+                changed.append(rel + "(缺失)")
+            elif hashlib.sha256(p.read_bytes()).hexdigest() != want:
+                changed.append(rel + "(改动)")
+        state = "OK" if not changed else "DRIFT"
+        print(f"[MANAGED {state:5}] {sid:24} files={len(integrity)} "
+              f"changed={len(changed)}")
+        if changed:
+            drift.append(sid)
+            print(f"    改动项：{', '.join(changed[:6])}")
+    return drift
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="OfficeWebAddIns-Python 上游快照同步")
+    parser = argparse.ArgumentParser(description="OfficeWebAddIns-Python 上游快照同步 + 一键脚本生成")
     parser.add_argument("--check", action="store_true", help="只检测漂移，不写盘")
     parser.add_argument("--force", nargs="+", metavar="ID", help="强制重拉指定源")
-    parser.add_argument("--only", nargs="+", metavar="ID", help="只处理指定源")
+    parser.add_argument("--only", nargs="+", metavar="ID", help="只处理指定源（git 源）")
     parser.add_argument("--tarball", action="append", default=[], metavar="ID=PATH")
+    parser.add_argument("--launchers", action="store_true", help="从模板生成/校验一键启动·卸载脚本")
+    parser.add_argument("--launcher-only", nargs="+", metavar="ID", help="只生成/校验指定 launcher")
     args = parser.parse_args()
 
     cfg = load_manifest()
+
+    # ---- 一键脚本模式：与 git 同步互斥的独立动作 ----
+    if args.launchers or args.launcher_only:
+        if args.force or args.tarball or args.only:
+            raise SyncError("一键脚本模式不能与 --force / --tarball / --only 同用（用 --launcher-only 限定）")
+        ids = set(args.launcher_only) if args.launcher_only else None
+        drift = run_launchers(cfg, check_only=args.check, ids=ids)
+        if args.check:
+            if drift:
+                print(f"[结论] 一键脚本漂移/缺失 {drift} 个；运行 `python scripts/sync_upstream.py --launchers` 重建。")
+                return 1
+            print("[结论] 一键脚本全部为模板最新产物。")
+        else:
+            print(f"[结论] 一键脚本处理完成，重建 {drift} 个。")
+        return 0
+
     sources = cfg["sources"]
     if args.only:
         wanted = set(args.only)
         sources = [s for s in sources if s["id"] in wanted]
-        unknown = wanted - {s["id"] for s in sources}
+        # --only 也接受 managed / launcher id（它们不参与 git 同步，只在 --check 里校验）
+        known = ({s["id"] for s in sources}
+                 | {m["id"] for m in cfg.get("managed", [])}
+                 | {i["id"] for i in cfg.get("launchers", {}).get("items", [])})
+        unknown = wanted - known
         if unknown:
             raise SyncError(f"--only 含未知 id：{sorted(unknown)}")
     forced = set(args.force or [])
     tarballs = parse_tarball_args(args.tarball)
     if args.check and (forced or tarballs):
         raise SyncError("--check 不能与 --force / --tarball 同用")
-    if not sources:
+    if not sources and not cfg.get("managed"):
         raise SyncError("没有可处理的 source")
 
     drift: list[str] = []
@@ -407,7 +549,10 @@ def main() -> int:
                     if not tar_path.exists():
                         download_tarball(repo, target_sha, tar_path)
                 extract_tarball(tar_path, stage, subpath)
-                kept = apply_keep(stage, local_dir, cfg.get("keep", []) + source.get("keep", []))
+                # keep：上游有、本地要覆盖；preserve：本地独有运行链，替换时保留
+                keep_patterns = (cfg.get("keep", []) + source.get("keep", [])
+                                 + source.get("preserve", []))
+                kept = apply_keep(stage, local_dir, keep_patterns)
                 verify_stage(stage, tree, kept)
                 backup = replace_dir(stage, local_dir, sid)
             finally:
@@ -420,18 +565,33 @@ def main() -> int:
             save_manifest(cfg)
             log_lines.append(
                 f"- {date.today().isoformat()} `{sid}`: {old or '(无基线)'} → {target_sha[:12]} "
-                f"（{repo}@{ref}，{len(tree)} 文件，本地 {source['local_dir']}，备份 {backup}）"
+                f"（{repo}@{ref}，{len(tree)} 文件，本地 {source['local_dir']}，备份 {backup}"
+                + (f"，保留 {len(kept)} 个本地文件" if kept else "") + "）"
             )
             print(f"  -> 已同步 {sid}，备份 {backup}")
+
+        # ---- managed 目录完整性（不联网）----
+        if not args.only or managed_selected(cfg, args.only):
+            drift.extend(check_managed(cfg))
+        # ---- 一键脚本新鲜度校验（不写盘）----
+        laundry_drift = run_launchers(cfg, check_only=True, ids=set(args.only) if args.only else None)
+        if laundry_drift:
+            drift.append(f"一键脚本({laundry_drift})")
 
     if log_lines:
         append_log(log_lines)
     if args.check:
         if drift:
-            print(f"[结论] 漂移 {len(drift)} 路：{', '.join(drift)}；运行 `python scripts/sync_upstream.py` 同步。")
+            print(f"[结论] 漂移 {len(drift)} 项：{', '.join(drift)}；git 源运行 `python scripts/sync_upstream.py`，一键脚本运行 `--launchers`。")
             return 1
-        print("[结论] 全部已同步。")
+        print("[结论] 全部已同步，managed 与一键脚本均正常。")
     return 0
+
+
+def managed_selected(cfg: dict, only: list[str]) -> bool:
+    """--only 里是否含 managed id（决定是否跑 integrity 校验）。"""
+    wanted = set(only)
+    return any(m["id"] in wanted for m in cfg.get("managed", []))
 
 
 if __name__ == "__main__":

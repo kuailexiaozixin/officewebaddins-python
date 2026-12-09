@@ -19,12 +19,13 @@
 ```
 OfficeWebAddIns-Python/
 ├── SKILL.md               # 技能主定义（S0 规划 → S9 打包，含门禁）
-├── manifest.json          # 上游快照台账（repo/ref/pinned_sha/local_dir）
+├── manifest.json          # 统一台账（sources git 源 + managed 本地目录 + launchers 一键脚本规格）
 ├── SYNCLOG.md             # 上游同步日志
 ├── docs/                  # 审计与排障文档（troubleshooting 等）
 ├── references/            # 逐环节方法论（00-15 篇）
 ├── scripts/               # 可复用自动化工具（构建/校验/COM验证/打包/上游同步）
-│   └── sync_upstream.py   # 上游快照同步器（--check/--force/--only/--tarball）
+│   ├── sync_upstream.py   # 统一同步器（--check/--force/--only/--tarball/--launchers）
+│   └── launcher_templates/  # 一键启动·卸载脚本模板（python/node 两套 *.tpl）
 ├── assets/                # 模板代码片段、示例清单、启动/卸载脚本
 ├── examples/              # 原创实践项目
 │   └── viz-excel/         # 原创示例：类 Power BI 的 Excel 可视化加载项
@@ -45,12 +46,20 @@ OfficeWebAddIns-Python/
 | `Office-Add-in-samples/` | <https://github.com/OfficeDev/Office-Add-in-samples> | 微软官方示例仓库 |
 | `office-js-docs-pr-main/` | <https://github.com/OfficeDev/office-js-docs-pr> | 微软官方文档源 |
 | `office-js-docs-reference-main/` | <https://github.com/OfficeDev/office-js-docs-reference> | 微软官方 API 参考 |
+| `examples/Word-Add-in-MarkdownConversion/` | <https://github.com/OfficeDev/Word-Add-in-MarkdownConversion> | 微软官方示例（已归档） |
+| `examples/hermes-for-excel/` | 设计参考 <https://github.com/lEWFkRAD/hermes-excel-sidecar> | Anthropic 独立构建，非仓库快照 |
 
 > `SKILL.md` 中引用的 `Office-Add-in-samples/Samples/...`、`office-js-docs-pr-main/docs/...`、`office-js-docs-reference-main/docs-ref-autogen/...` 等路径，均对应上述开源仓库的完整内容；若你的 Agent 需要这些本地资料，请自行 `git clone` 对应仓库，或按链接在线查阅。
 
 ## 上游同步（维护者）
 
-`manifest.json` 登记 5 路上游快照及其 pinned SHA；运行 `python scripts/sync_upstream.py --check` 可检测漂移（占位目录与缺失目录也会报漂移），直接运行则下载固定 SHA 的 tarball、按 tree blob 校验后原子替换本地目录，并追加 `SYNCLOG.md`。自研文件（`SKILL.md`、`assets/`、`docs/`、`references/`、`scripts/`、`examples/ReadMe.md`、`fasthtml-support/`）不会被替换。
+`manifest.json` 是统一台账，分三段：`sources`（6 路 git 源，含 pinned SHA 与 `preserve` 本地保留文件）、`managed`（3 路本地改造/自研目录，用 SHA256 基线做完整性校验、不联网替换）、`launchers`（4 个案例的一键脚本生成规格）。
+
+- `python scripts/sync_upstream.py --check`：一次检测 git 源漂移 + managed 完整性 + 一键脚本新鲜度，有漂移退出码 1、不写盘。
+- `python scripts/sync_upstream.py`：下载固定 SHA 的 tarball、按 tree blob 校验后原子替换本地目录，`preserve` 文件保留，并更新 manifest、追加 `SYNCLOG.md`。`--force <id>` / `--only <id>` / `--tarball <id>=<path>` 可细化。
+- `python scripts/sync_upstream.py --launchers`：从 `scripts/launcher_templates/*.tpl` 生成/重建 4 个案例的 `启动.bat`/`卸载.bat`；`--launchers --check` 只校验，`--launcher-only <id>` 限单案例。
+
+自研文件（`SKILL.md`、`README.md`、`assets/`、`docs/`、`references/`、`scripts/`、`examples/ReadMe.md`、`fasthtml-support/`）不会被替换。
 
 ## 快速开始
 
