@@ -1,0 +1,28 @@
+### YamlMime:TSType
+name: Word.Interfaces.FieldCollectionData
+uid: word!Word.Interfaces.FieldCollectionData:interface
+package: word!
+fullName: Word.Interfaces.FieldCollectionData
+summary: An interface describing the data returned by calling `fieldCollection.toJSON()`<!-- -->.
+remarks: |-
+  #### Used by
+
+  - [Word.FieldCollection](/javascript/api/word/word.fieldcollection): [toJSON](/javascript/api/word/word.fieldcollection#word-word-fieldcollection-tojson-member(1))
+
+isPreview: false
+isDeprecated: false
+type: interface
+properties:
+  - name: items
+    uid: word!Word.Interfaces.FieldCollectionData#items:member
+    package: word!
+    fullName: items
+    summary: ''
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'items?: Word.Interfaces.FieldData[];'
+      return:
+        type: <xref uid="word!Word.Interfaces.FieldData:interface" />[]

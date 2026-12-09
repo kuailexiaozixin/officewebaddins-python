@@ -1,0 +1,28 @@
+### YamlMime:TSType
+name: Word.Interfaces.RangeScopedCollectionData
+uid: word!Word.Interfaces.RangeScopedCollectionData:interface
+package: word!
+fullName: Word.Interfaces.RangeScopedCollectionData
+summary: An interface describing the data returned by calling `rangeScopedCollection.toJSON()`<!-- -->.
+remarks: |-
+  #### Used by
+
+  - [Word.RangeScopedCollection](/javascript/api/word/word.rangescopedcollection): [toJSON](/javascript/api/word/word.rangescopedcollection#word-word-rangescopedcollection-tojson-member(1))
+
+isPreview: false
+isDeprecated: false
+type: interface
+properties:
+  - name: items
+    uid: word!Word.Interfaces.RangeScopedCollectionData#items:member
+    package: word!
+    fullName: items
+    summary: ''
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'items?: Word.Interfaces.RangeData[];'
+      return:
+        type: <xref uid="word!Word.Interfaces.RangeData:interface" />[]

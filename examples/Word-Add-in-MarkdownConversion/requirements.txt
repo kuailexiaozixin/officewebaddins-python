@@ -1,0 +1,5 @@
+# Word-Add-in-MarkdownConversion — OfficeWebAddIns-Python 统一架构依赖
+# 运行链：cert_manager 需要 cryptography；app 由 fasthtml/starlette 提供。
+python-fasthtml==0.14.12
+uvicorn
+cryptography

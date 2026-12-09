@@ -1,0 +1,121 @@
+/* VizExcel 任务窗格样式 */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 13px; color: #2c3e50; background: #f5f7fa;
+  /* 整体可滚动（不再嵌套滚动），确保底部「图表预览」区完整可见 */
+  display: block; overflow-y: auto;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; background: #2b6fb9; color: #fff; gap: 8px;
+  flex-wrap: wrap;
+}
+.brand { font-weight: 700; font-size: 15px; }
+.datasource { display: flex; gap: 6px; align-items: center; }
+select, input[type="text"] {
+  padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px;
+  font-size: 12px; background: #fff; color: #2c3e50; max-width: 100%;
+}
+.btn {
+  padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 4px;
+  background: #fff; color: #2c3e50; cursor: pointer; font-size: 12px;
+}
+.btn:hover { border-color: #2b6fb9; color: #2b6fb9; }
+.btn.primary { background: #2b6fb9; border-color: #2b6fb9; color: #fff; }
+.btn.primary:hover { background: #1f5a94; color: #fff; }
+.btn.big { width: 100%; padding: 8px; font-size: 14px; font-weight: 600; }
+.statusbar {
+  padding: 6px 12px; background: #eef4fb; color: #4a6fa5; font-size: 12px;
+  border-bottom: 1px solid #dbe7f5;
+}
+.statusbar.error { background: #fdecec; color: #c0392b; }
+.statusbar.ok { background: #e9f7ef; color: #1e8449; }
+.panel {
+  padding: 10px 12px; border-bottom: 1px solid #e2e8f0; background: #fff;
+}
+.panel-title { font-weight: 700; margin-bottom: 8px; color: #34495e; }
+#chart-groups .group { margin-bottom: 8px; }
+#chart-groups .group-name {
+  font-size: 12px; color: #7f8c8d; margin-bottom: 4px; font-weight: 600;
+}
+#chart-groups .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+#chart-groups .chip { display: block; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 6px; font-size: 11.5px; }
+.chip {
+  padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 12px;
+  font-size: 12px; cursor: pointer; background: #fff; color: #34495e;
+}
+.chip:hover { border-color: #2b6fb9; }
+.chip.active { background: #2b6fb9; border-color: #2b6fb9; color: #fff; }
+/* P21：图表 chip 内联图标（复用 /assets/icons/chart_{type}_16.png） */
+#chart-groups .chip { display: flex; align-items: center; gap: 4px; }
+#chart-groups .chip .chip-icon { width: 16px; height: 16px; flex-shrink: 0; object-fit: contain; }
+#chart-groups .chip.active .chip-icon { filter: brightness(0) invert(1); }
+/* P21：顶部面板流程指引（说明 ①-③ 主流程 / ④-⑨ 辅助功能） */
+.flow-guide {
+  margin: 8px 12px 0; padding: 6px 10px; border: 1px dashed #b0c8e0;
+  border-radius: 6px; background: #eef4fb; font-size: 11px; color: #51698a;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+}
+.flow-guide-title { font-weight: 700; color: #2b6fb9; }
+.flow-step { white-space: nowrap; }
+.flow-step.aux { color: #7f8c8d; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.form-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #7f8c8d; }
+/* 模板行占满整行 + 内部可换行，避免与相邻控件错位重叠 */
+.template-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.template-row input { flex: 1 1 110px; min-width: 0; }
+.template-row select { flex: 1 1 100px; min-width: 0; }
+#field-mappings { grid-column: 1 / -1; }
+.slicer { margin-top: 10px; }
+.slicer label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #7f8c8d; margin-bottom: 4px; }
+.slicer-vals { display: flex; flex-wrap: wrap; gap: 6px; max-height: 90px; overflow-y: auto; }
+.slicer-vals label { font-size: 12px; color: #34495e; margin: 0; }
+.map-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.map-row .map-label { width: 72px; font-size: 12px; color: #34495e; }
+.map-row select { flex: 1; }
+.actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+#panel-view { display: flex; flex-direction: column; }
+.canvas {
+  /* 预览区加大：min-height 300px，完整展示生成的图表 */
+  min-height: 300px; border: 1px dashed #cbd5e1; border-radius: 6px;
+  background: #fafcfe; display: flex; align-items: center; justify-content: center;
+  overflow: auto; position: relative; padding: 8px;
+}
+.canvas img, .canvas .echart { max-width: 100%; }
+.placeholder { color: #b0bec5; font-size: 13px; text-align: center; padding: 30px; }
+#panel-types { max-height: none; }  /* 修复重叠：不再截断溢出，图表按钮随 body 整体滚动 */
+
+/* ---------------- 数据大屏看板 ---------------- */
+.dash-list { margin-top: 8px; max-height: 110px; overflow: auto; }
+.dash-item { display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: #34495e; padding: 3px 6px; background: #f1f5f9; border-radius: 4px; margin-bottom: 4px; }
+.btn-mini { font-size: 11px; padding: 1px 8px; border: 1px solid #e74c3c; color: #e74c3c;
+  background: #fff; border-radius: 3px; cursor: pointer; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 8px; }
+.dash-cell { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; background: #fff; }
+.dash-title { font-size: 12px; color: #64748b; margin-bottom: 4px; font-weight: 600; }
+.dash-svg svg { width: 100%; height: auto; }
+.dash-err { color: #e74c3c; font-size: 12px; padding: 8px; }
+.dash-html-box { margin-top: 8px; padding: 8px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 6px; }
+.dash-html { font-size: 13px; color: #334155; line-height: 1.7; padding: 4px 2px; }
+.dash-html b { color: #d97706; }
+.dash-html ul { margin: 4px 0; padding-left: 18px; }
+.dash-filter { margin-top: 8px; padding: 6px 8px; background: #fff8e1; border: 1px solid #f5c542;
+  border-radius: 4px; font-size: 12px; color: #7a5b00; display: none; }
+.dash-filter b { color: #d84315; }
+
+/* P23 问题C：④-⑨ 辅助功能折叠区（由功能区命令展开并定位，任务窗格聚焦 ①-③ 主流程） */
+.aux-section { border: 1px solid #e2e8f0; border-radius: 6px; margin: 8px 6px; background: #f8fafc; }
+.aux-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px; cursor: pointer; user-select: none; font-size: 12px; color: #475569;
+  font-weight: 600; background: #eef2f7; border-radius: 6px 6px 0 0;
+}
+.aux-header:hover { background: #e2e8f0; }
+.aux-toggle { font-size: 10px; color: #64748b; border: 1px solid #cbd5e1; border-radius: 3px;
+  padding: 1px 6px; background: #fff; cursor: pointer; }
+.aux-body { display: none; padding: 4px 0; }
+.aux-section.open .aux-body { display: block; }
+.aux-section.open .aux-toggle { color: #2b6fb9; border-color: #2b6fb9; }

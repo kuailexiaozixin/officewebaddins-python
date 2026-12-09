@@ -1,0 +1,15 @@
+# VizExcel — Excel 内置 Python 可视化加载项依赖
+# 后端：FastHTML HTTPS 服务 + matplotlib/ECharts 图表引擎
+python-fasthtml==0.14.12
+uvicorn
+requests
+matplotlib
+pandas
+numpy
+pillow
+cryptography
+wordcloud
+matplotlib-venn
+scipy
+# 打包（build_exe 使用）
+pyinstaller

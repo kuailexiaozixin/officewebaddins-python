@@ -1,0 +1,30 @@
+### YamlMime:TSType
+name: Excel.AllowEditRangeOptions
+uid: excel!Excel.AllowEditRangeOptions:interface
+package: excel!
+fullName: Excel.AllowEditRangeOptions
+summary: The interface used to construct optional fields of the `AllowEditRange` object.
+remarks: |-
+  [API set: ExcelApiOnline 1.1](/javascript/api/requirement-sets/excel/excel-api-requirement-sets)
+
+  #### Used by
+
+  - [Excel.AllowEditRangeCollection](/javascript/api/excel/excel.alloweditrangecollection): [add](/javascript/api/excel/excel.alloweditrangecollection#excel-excel-alloweditrangecollection-add-member(1))
+
+isPreview: false
+isDeprecated: false
+type: interface
+properties:
+  - name: password
+    uid: excel!Excel.AllowEditRangeOptions#password:member
+    package: excel!
+    fullName: password
+    summary: The password associated with the `AllowEditRange`<!-- -->.
+    remarks: '[API set: ExcelApiOnline 1.1](/javascript/api/requirement-sets/excel/excel-api-requirement-sets)'
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'password?: string;'
+      return:
+        type: string

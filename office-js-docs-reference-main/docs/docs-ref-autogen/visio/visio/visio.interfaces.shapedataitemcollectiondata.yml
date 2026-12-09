@@ -1,0 +1,28 @@
+### YamlMime:TSType
+name: Visio.Interfaces.ShapeDataItemCollectionData
+uid: visio!Visio.Interfaces.ShapeDataItemCollectionData:interface
+package: visio!
+fullName: Visio.Interfaces.ShapeDataItemCollectionData
+summary: An interface describing the data returned by calling `shapeDataItemCollection.toJSON()`<!-- -->.
+remarks: |-
+  #### Used by
+
+  - [Visio.ShapeDataItemCollection](/javascript/api/visio/visio.shapedataitemcollection): [toJSON](/javascript/api/visio/visio.shapedataitemcollection#visio-visio-shapedataitemcollection-tojson-member(1))
+
+isPreview: false
+isDeprecated: false
+type: interface
+properties:
+  - name: items
+    uid: visio!Visio.Interfaces.ShapeDataItemCollectionData#items:member
+    package: visio!
+    fullName: items
+    summary: ''
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'items?: Visio.Interfaces.ShapeDataItemData[];'
+      return:
+        type: <xref uid="visio!Visio.Interfaces.ShapeDataItemData:interface" />[]

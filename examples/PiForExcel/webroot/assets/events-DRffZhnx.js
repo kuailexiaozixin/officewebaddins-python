@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dd_uD5pT.js";var t=e({PI_SKILLS_CHANGED_EVENT:()=>n,dispatchSkillsChanged:()=>r}),n=`pi:skills-changed`;function r(e){typeof document>`u`||document.dispatchEvent(new CustomEvent(n,{detail:e}))}export{r as n,t as r,n as t};

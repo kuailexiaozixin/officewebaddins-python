@@ -1,0 +1,2 @@
+﻿> [!NOTE]
+> Add-ins that use the unified manifest for Microsoft 365 aren't supported in Outlook on Mac. We're working hard to provide that support. In the meantime, if your customer base includes users on the Mac, you need to create a version of your add-in that uses the add-in only manifest and support them both. For more information, see [Support for add-ins with the unified manifest for Microsoft 365](../outlook/compare-outlook-add-in-support-in-outlook-for-mac.md#support-for-add-ins-with-the-unified-manifest-for-microsoft-365).

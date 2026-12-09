@@ -1,0 +1,167 @@
+CustomFunctions.associate:function(1):
+  - |- 
+    /**
+    * Adds two numbers together.
+    * @customfunction
+    * @param {number} first First number.
+    * @param {number} second Second number.
+    * @returns {number} The sum of the two numbers.
+    */
+    // Define your custom function.
+    function add(first, second) {
+      return first + second;
+    }
+
+    // Associate the "add" function with its ID from the JSON metadata. In this sample, the JSON metadata ID is "ADD".
+    CustomFunctions.associate("ADD", add);
+CustomFunctions.associate:function(2):
+  - |- 
+    /**
+    * Calculates the area of a rectangle.
+    * @customfunction
+    * @param {number} width The width of the rectangle.
+    * @param {number} height The height of the rectangle.
+    * @returns {number} The area of the rectangle.
+    */
+    function calculateArea(width, height) {
+      return width * height;
+    }
+
+    /**
+    * Calculates the perimeter of a rectangle.
+    * @customfunction
+    * @param {number} width The width of the rectangle.
+    * @param {number} height The height of the rectangle.
+    * @returns {number} The perimeter of the rectangle.
+    */
+    function calculatePerimeter(width, height) {
+      return 2 * (width + height);
+    }
+
+    // Associate multiple functions at once using an object that maps JSON metadata IDs to function names.
+    // In this sample, the "calculateArea" and "calculatePerimeter" functions have the JSON metadata IDs "CALCULATEAREA" and "CALCULATEPERIMETER".
+    CustomFunctions.associate({
+      "CALCULATEAREA": calculateArea,
+      "CALCULATEPERIMETER": calculatePerimeter
+    });
+CustomFunctions.Error:class:
+  - |- 
+    /**
+     * Returns the #NUM! error as part of a 2-dimensional array.
+     * @customfunction
+     * @param {number} first First parameter.
+     * @param {number} second Second parameter.
+     * @param {number} third Third parameter.
+     * @returns {number[][]} Three results, as a 2-dimensional array.
+     */
+    function returnInvalidNumberError(first, second, third) {
+      // Use the `CustomFunctions.Error` object to retrieve an invalid number error.
+      const error = new CustomFunctions.Error(
+        CustomFunctions.ErrorCode.invalidNumber, // Corresponds to the #NUM! error in the Excel UI.
+      );
+
+      // Enter logic that processes the first, second, and third input parameters.
+      // Imagine that the second calculation results in an invalid number error.
+      const firstResult = first;
+      const secondResult = error;
+      const thirdResult = third;
+
+      // Return the results of the first and third parameter calculations
+      // and a #NUM! error in place of the second result.
+      return [[firstResult], [secondResult], [thirdResult]];
+    };
+CustomFunctions.ErrorCode:enum:
+  - |- 
+    /**
+     * Returns the #NUM! error as part of a 2-dimensional array.
+     * @customfunction
+     * @param {number} first First parameter.
+     * @param {number} second Second parameter.
+     * @param {number} third Third parameter.
+     * @returns {number[][]} Three results, as a 2-dimensional array.
+     */
+    function returnInvalidNumberError(first, second, third) {
+      // Use the `CustomFunctions.Error` object to retrieve an invalid number error.
+      const error = new CustomFunctions.Error(
+        CustomFunctions.ErrorCode.invalidNumber, // Corresponds to the #NUM! error in the Excel UI.
+      );
+
+      // Enter logic that processes the first, second, and third input parameters.
+      // Imagine that the second calculation results in an invalid number error.
+      const firstResult = first;
+      const secondResult = error;
+      const thirdResult = third;
+
+      // Return the results of the first and third parameter calculations
+      // and a #NUM! error in place of the second result.
+      return [[firstResult], [secondResult], [thirdResult]];
+      };
+CustomFunctions.Invocation:interface:
+  - |- 
+    /**
+    * Return the address of the cell that invoked the custom function. 
+    * @customfunction
+    * @param {number} first First parameter.
+    * @param {number} second Second parameter.
+    * @param {CustomFunctions.Invocation} invocation Invocation object. 
+    * @requiresAddress 
+    */
+    function getAddress(first, second, invocation) {
+      const address = invocation.address;
+      return address;
+    }
+CustomFunctions.Invocation#address:member:
+  - |- 
+    /**
+    * Return the address of the cell that invoked the custom function. 
+    * @customfunction
+    * @param {number} first First parameter.
+    * @param {number} second Second parameter.
+    * @param {CustomFunctions.Invocation} invocation Invocation object. 
+    * @requiresAddress 
+    */
+    function getAddress(first, second, invocation) {
+      const address = invocation.address;
+      return address;
+    }
+CustomFunctions.Invocation#isInValuePreview:member:
+  - |- 
+    /**
+    * Get the listing price for a house on the market for the given address.
+    * @customfunction
+    * @param address The address of the house.
+    * @param invocation Custom function handler.
+    * @returns The price of the house at the address.
+    */
+    function getHousePrice(address: string, invocation: CustomFunctions.Invocation): number {
+      // Check if this call is for formula value preview mode.
+      if (invocation.isInValuePreview) { 
+        // Avoid long-running expensive service calls. 
+        // Return a usable but fake number.
+        return 450000; 
+      } else { 
+        // Make the actual service calls in this block. 
+        const price = callHouseServiceAPI(address);
+        return price; 
+      } 
+    }
+CustomFunctions.Invocation#parameterAddresses:member:
+  - |-
+    /**
+    * Return the addresses of three parameters. 
+    * @customfunction
+    * @param {string} firstParameter First parameter.
+    * @param {string} secondParameter Second parameter.
+    * @param {string} thirdParameter Third parameter.
+    * @param {CustomFunctions.Invocation} invocation Invocation object. 
+    * @returns {string[][]} The addresses of the parameters, as a 2-dimensional array. 
+    * @requiresParameterAddresses
+    */
+    function getParameterAddresses(firstParameter, secondParameter, thirdParameter, invocation) {
+      const addresses = [
+        [invocation.parameterAddresses[0]],
+        [invocation.parameterAddresses[1]],
+        [invocation.parameterAddresses[2]]
+      ];
+      return addresses;
+    }

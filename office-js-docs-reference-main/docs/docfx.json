@@ -1,0 +1,1399 @@
+{
+  "build": {
+    "content": [
+      {
+        "files": ["toc.yml"],
+        "src": "",
+        "dest": "api/office_ref_toc"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "src": "docs-ref-conceptual",
+        "dest": "office",
+        "exclude": [
+          "**/obj/**",
+          "**/includes/**",
+          "**/_themes/**",
+          "**/_themes.pdf/**"
+        ]
+      },
+      {
+        "files": ["**/*.md"],
+        "group": "all",
+        "src": "manifest",
+        "dest": "api/manifest",
+        "exclude": ["manifest.md"]
+      },
+      {
+        "files": ["manifest.md"],
+        "group": "all",
+        "src": "manifest",
+        "dest": "api"
+      },
+      {
+        "files": ["**/*.md"],
+        "group": "all",
+        "src": "requirement-sets",
+        "dest": "api/requirement-sets",
+        "exclude": ["requirement-sets.md"]
+      },
+      {
+        "files": ["requirement-sets.md"],
+        "group": "all",
+        "src": "requirement-sets",
+        "dest": "api"
+      },
+      {
+        "files": ["overview.md"],
+        "group": "all",
+        "src": "docs-ref-autogen/overview",
+        "dest": "api"
+      },
+      {
+        "files": ["toc.yml"],
+        "group": "all",
+        "src": "breadcrumb",
+        "dest": "office_js_breadcrumb"
+      }, {
+        "files": ["**/toc.yml"],
+        "group": "common-js-toc",
+        "src": "docs-ref-autogen/common",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "common-js-toc",
+        "src": "docs-ref-autogen/common",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "common-js-preview-toc",
+        "src": "docs-ref-autogen/common_preview",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "common-js-preview-toc",
+        "src": "docs-ref-autogen/common_preview",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "common-js",
+        "src": "docs-ref-autogen/office_release",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "common-js",
+        "src": "docs-ref-autogen/office_release",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "common-js-preview",
+        "src": "docs-ref-autogen/office",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "common-js-preview",
+        "src": "docs-ref-autogen/office",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "office-runtime",
+        "src": "docs-ref-autogen/office-runtime",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "office-runtime",
+        "src": "docs-ref-autogen/office-runtime",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-preview",
+        "src": "docs-ref-autogen/outlook",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-preview",
+        "src": "docs-ref-autogen/outlook",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.1",
+        "src": "docs-ref-autogen/outlook_1_1",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.1",
+        "src": "docs-ref-autogen/outlook_1_1",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.2",
+        "src": "docs-ref-autogen/outlook_1_2",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.2",
+        "src": "docs-ref-autogen/outlook_1_2",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.3",
+        "src": "docs-ref-autogen/outlook_1_3",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.3",
+        "src": "docs-ref-autogen/outlook_1_3",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.4",
+        "src": "docs-ref-autogen/outlook_1_4",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.4",
+        "src": "docs-ref-autogen/outlook_1_4",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.5",
+        "src": "docs-ref-autogen/outlook_1_5",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.5",
+        "src": "docs-ref-autogen/outlook_1_5",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.6",
+        "src": "docs-ref-autogen/outlook_1_6",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.6",
+        "src": "docs-ref-autogen/outlook_1_6",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.7",
+        "src": "docs-ref-autogen/outlook_1_7",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.7",
+        "src": "docs-ref-autogen/outlook_1_7",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.8",
+        "src": "docs-ref-autogen/outlook_1_8",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.8",
+        "src": "docs-ref-autogen/outlook_1_8",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.9",
+        "src": "docs-ref-autogen/outlook_1_9",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.9",
+        "src": "docs-ref-autogen/outlook_1_9",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.10",
+        "src": "docs-ref-autogen/outlook_1_10",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.10",
+        "src": "docs-ref-autogen/outlook_1_10",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.11",
+        "src": "docs-ref-autogen/outlook_1_11",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.11",
+        "src": "docs-ref-autogen/outlook_1_11",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.12",
+        "src": "docs-ref-autogen/outlook_1_12",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.12",
+        "src": "docs-ref-autogen/outlook_1_12",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.13",
+        "src": "docs-ref-autogen/outlook_1_13",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.13",
+        "src": "docs-ref-autogen/outlook_1_13",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.14",
+        "src": "docs-ref-autogen/outlook_1_14",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.14",
+        "src": "docs-ref-autogen/outlook_1_14",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.15",
+        "src": "docs-ref-autogen/outlook_1_15",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.15",
+        "src": "docs-ref-autogen/outlook_1_15",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "outlook-js-1.16",
+        "src": "docs-ref-autogen/outlook_1_16",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "outlook-js-1.16",
+        "src": "docs-ref-autogen/outlook_1_16",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-preview",
+        "src": "docs-ref-autogen/excel",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-preview",
+        "src": "docs-ref-autogen/excel",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.1",
+        "src": "docs-ref-autogen/excel_1_1",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.1",
+        "src": "docs-ref-autogen/excel_1_1",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.2",
+        "src": "docs-ref-autogen/excel_1_2",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.2",
+        "src": "docs-ref-autogen/excel_1_2",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.3",
+        "src": "docs-ref-autogen/excel_1_3",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.3",
+        "src": "docs-ref-autogen/excel_1_3",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.4",
+        "src": "docs-ref-autogen/excel_1_4",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.4",
+        "src": "docs-ref-autogen/excel_1_4",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.5",
+        "src": "docs-ref-autogen/excel_1_5",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.5",
+        "src": "docs-ref-autogen/excel_1_5",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.6",
+        "src": "docs-ref-autogen/excel_1_6",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.6",
+        "src": "docs-ref-autogen/excel_1_6",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.7",
+        "src": "docs-ref-autogen/excel_1_7",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.7",
+        "src": "docs-ref-autogen/excel_1_7",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.8",
+        "src": "docs-ref-autogen/excel_1_8",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.8",
+        "src": "docs-ref-autogen/excel_1_8",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.9",
+        "src": "docs-ref-autogen/excel_1_9",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.9",
+        "src": "docs-ref-autogen/excel_1_9",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.10",
+        "src": "docs-ref-autogen/excel_1_10",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.10",
+        "src": "docs-ref-autogen/excel_1_10",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.11",
+        "src": "docs-ref-autogen/excel_1_11",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.11",
+        "src": "docs-ref-autogen/excel_1_11",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.12",
+        "src": "docs-ref-autogen/excel_1_12",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.12",
+        "src": "docs-ref-autogen/excel_1_12",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.13",
+        "src": "docs-ref-autogen/excel_1_13",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.13",
+        "src": "docs-ref-autogen/excel_1_13",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.14",
+        "src": "docs-ref-autogen/excel_1_14",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.14",
+        "src": "docs-ref-autogen/excel_1_14",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.15",
+        "src": "docs-ref-autogen/excel_1_15",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.15",
+        "src": "docs-ref-autogen/excel_1_15",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.16",
+        "src": "docs-ref-autogen/excel_1_16",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.16",
+        "src": "docs-ref-autogen/excel_1_16",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.17",
+        "src": "docs-ref-autogen/excel_1_17",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.17",
+        "src": "docs-ref-autogen/excel_1_17",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.18",
+        "src": "docs-ref-autogen/excel_1_18",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.18",
+        "src": "docs-ref-autogen/excel_1_18",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.19",
+        "src": "docs-ref-autogen/excel_1_19",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.19",
+        "src": "docs-ref-autogen/excel_1_19",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.20",
+        "src": "docs-ref-autogen/excel_1_20",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.20",
+        "src": "docs-ref-autogen/excel_1_20",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-1.21",
+        "src": "docs-ref-autogen/excel_1_21",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-1.21",
+        "src": "docs-ref-autogen/excel_1_21",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-desktop-1.1",
+        "src": "docs-ref-autogen/excel_desktop_1_1",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-desktop-1.1",
+        "src": "docs-ref-autogen/excel_desktop_1_1",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "excel-js-online",
+        "src": "docs-ref-autogen/excel_online",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "excel-js-online",
+        "src": "docs-ref-autogen/excel_online",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "onenote-js-1.1",
+        "src": "docs-ref-autogen/onenote",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "onenote-js-1.1",
+        "src": "docs-ref-autogen/onenote",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-preview",
+        "src": "docs-ref-autogen/powerpoint",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-preview",
+        "src": "docs-ref-autogen/powerpoint",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.1",
+        "src": "docs-ref-autogen/powerpoint_1_1",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.1",
+        "src": "docs-ref-autogen/powerpoint_1_1",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.2",
+        "src": "docs-ref-autogen/powerpoint_1_2",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.2",
+        "src": "docs-ref-autogen/powerpoint_1_2",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.3",
+        "src": "docs-ref-autogen/powerpoint_1_3",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.3",
+        "src": "docs-ref-autogen/powerpoint_1_3",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.4",
+        "src": "docs-ref-autogen/powerpoint_1_4",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.4",
+        "src": "docs-ref-autogen/powerpoint_1_4",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.5",
+        "src": "docs-ref-autogen/powerpoint_1_5",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.5",
+        "src": "docs-ref-autogen/powerpoint_1_5",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.6",
+        "src": "docs-ref-autogen/powerpoint_1_6",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.6",
+        "src": "docs-ref-autogen/powerpoint_1_6",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.7",
+        "src": "docs-ref-autogen/powerpoint_1_7",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.7",
+        "src": "docs-ref-autogen/powerpoint_1_7",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.8",
+        "src": "docs-ref-autogen/powerpoint_1_8",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.8",
+        "src": "docs-ref-autogen/powerpoint_1_8",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.9",
+        "src": "docs-ref-autogen/powerpoint_1_9",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.9",
+        "src": "docs-ref-autogen/powerpoint_1_9",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "powerpoint-js-1.10",
+        "src": "docs-ref-autogen/powerpoint_1_10",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "powerpoint-js-1.10",
+        "src": "docs-ref-autogen/powerpoint_1_10",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "visio-js-1.1",
+        "src": "docs-ref-autogen/visio",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "visio-js-1.1",
+        "src": "docs-ref-autogen/visio",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-preview",
+        "src": "docs-ref-autogen/word",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-preview",
+        "src": "docs-ref-autogen/word",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.1",
+        "src": "docs-ref-autogen/word_1_1",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.1",
+        "src": "docs-ref-autogen/word_1_1",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.2",
+        "src": "docs-ref-autogen/word_1_2",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.2",
+        "src": "docs-ref-autogen/word_1_2",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.3",
+        "src": "docs-ref-autogen/word_1_3",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.3",
+        "src": "docs-ref-autogen/word_1_3",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.3-hidden-document",
+        "src": "docs-ref-autogen/word_1_3_hidden_document",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.3-hidden-document",
+        "src": "docs-ref-autogen/word_1_3_hidden_document",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.4",
+        "src": "docs-ref-autogen/word_1_4",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.4",
+        "src": "docs-ref-autogen/word_1_4",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.4-hidden-document",
+        "src": "docs-ref-autogen/word_1_4_hidden_document",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.4-hidden-document",
+        "src": "docs-ref-autogen/word_1_4_hidden_document",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.5",
+        "src": "docs-ref-autogen/word_1_5",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.5",
+        "src": "docs-ref-autogen/word_1_5",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.5-hidden-document",
+        "src": "docs-ref-autogen/word_1_5_hidden_document",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.5-hidden-document",
+        "src": "docs-ref-autogen/word_1_5_hidden_document",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.6",
+        "src": "docs-ref-autogen/word_1_6",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.6",
+        "src": "docs-ref-autogen/word_1_6",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.7",
+        "src": "docs-ref-autogen/word_1_7",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.7",
+        "src": "docs-ref-autogen/word_1_7",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.8",
+        "src": "docs-ref-autogen/word_1_8",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.8",
+        "src": "docs-ref-autogen/word_1_8",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-desktop-1.1",
+        "src": "docs-ref-autogen/word_desktop_1_1",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-desktop-1.1",
+        "src": "docs-ref-autogen/word_desktop_1_1",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-1.9",
+        "src": "docs-ref-autogen/word_1_9",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-1.9",
+        "src": "docs-ref-autogen/word_1_9",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-desktop-1.2",
+        "src": "docs-ref-autogen/word_desktop_1_2",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-desktop-1.2",
+        "src": "docs-ref-autogen/word_desktop_1_2",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-desktop-1.3",
+        "src": "docs-ref-autogen/word_desktop_1_3",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-desktop-1.3",
+        "src": "docs-ref-autogen/word_desktop_1_3",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-desktop-1.4",
+        "src": "docs-ref-autogen/word_desktop_1_4",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-desktop-1.4",
+        "src": "docs-ref-autogen/word_desktop_1_4",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-desktop-1.5",
+        "src": "docs-ref-autogen/word_desktop_1_5",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-desktop-1.5",
+        "src": "docs-ref-autogen/word_desktop_1_5",
+        "dest": "api"
+      },
+      {
+        "files": ["**/toc.yml"],
+        "group": "word-js-online",
+        "src": "docs-ref-autogen/word_online",
+        "dest": "api/office-js-docs-reference"
+      },
+      {
+        "files": ["**/*.md", "**/*.yml"],
+        "group": "word-js-online",
+        "src": "docs-ref-autogen/word_online",
+        "dest": "api"
+      }
+    ],
+    "resource": [
+      {
+        "files": ["**/*.png", "**/*.jpg", "**/*.svg"],
+        "exclude": ["**/obj/**", "**/includes/**"],
+        "src": "docs-ref-autogen",
+        "dest": "api"
+      },
+      {
+        "files": ["**/*.png", "**/*.jpg", "**/*.svg"],
+        "src": "manifest",
+        "dest": "api/manifest"
+      }
+    ],
+    "groups": {
+      "outlook-js-preview": {
+        "dest": "outlook-js-preview",
+        "moniker_range": "outlook-js-preview"
+      },
+      "outlook-js-1.1": {
+        "dest": "outlook-js-1.1",
+        "moniker_range": "outlook-js-1.1"
+      },
+      "outlook-js-1.2": {
+        "dest": "outlook-js-1.2",
+        "moniker_range": "outlook-js-1.2"
+      },
+      "outlook-js-1.3": {
+        "dest": "outlook-js-1.3",
+        "moniker_range": "outlook-js-1.3"
+      },
+      "outlook-js-1.4": {
+        "dest": "outlook-js-1.4",
+        "moniker_range": "outlook-js-1.4"
+      },
+      "outlook-js-1.5": {
+        "dest": "outlook-js-1.5",
+        "moniker_range": "outlook-js-1.5"
+      },
+      "outlook-js-1.6": {
+        "dest": "outlook-js-1.6",
+        "moniker_range": "outlook-js-1.6"
+      },
+      "outlook-js-1.7": {
+        "dest": "outlook-js-1.7",
+        "moniker_range": "outlook-js-1.7"
+      },
+      "outlook-js-1.8": {
+        "dest": "outlook-js-1.8",
+        "moniker_range": "outlook-js-1.8"
+      },
+      "outlook-js-1.9": {
+        "dest": "outlook-js-1.9",
+        "moniker_range": "outlook-js-1.9"
+      },
+      "outlook-js-1.10": {
+        "dest": "outlook-js-1.10",
+        "moniker_range": "outlook-js-1.10"
+      },
+      "outlook-js-1.11": {
+        "dest": "outlook-js-1.11",
+        "moniker_range": "outlook-js-1.11"
+      },
+      "outlook-js-1.12": {
+        "dest": "outlook-js-1.12",
+        "moniker_range": "outlook-js-1.12"
+      },
+      "outlook-js-1.13": {
+        "dest": "outlook-js-1.13",
+        "moniker_range": "outlook-js-1.13"
+      },
+      "outlook-js-1.14": {
+        "dest": "outlook-js-1.14",
+        "moniker_range": "outlook-js-1.14"
+      },
+      "outlook-js-1.15": {
+        "dest": "outlook-js-1.15",
+        "moniker_range": "outlook-js-1.15"
+      },
+      "outlook-js-1.16": {
+        "dest": "outlook-js-1.16",
+        "moniker_range": "outlook-js-1.16"
+      },
+      "excel-js-preview": {
+        "dest": "excel-js-preview",
+        "moniker_range": "excel-js-preview"
+      },
+      "excel-js-1.1": {
+        "dest": "excel-js-1.1",
+        "moniker_range": "excel-js-1.1"
+      },
+      "excel-js-1.2": {
+        "dest": "excel-js-1.2",
+        "moniker_range": "excel-js-1.2"
+      },
+      "excel-js-1.3": {
+        "dest": "excel-js-1.3",
+        "moniker_range": "excel-js-1.3"
+      },
+      "excel-js-1.4": {
+        "dest": "excel-js-1.4",
+        "moniker_range": "excel-js-1.4"
+      },
+      "excel-js-1.5": {
+        "dest": "excel-js-1.5",
+        "moniker_range": "excel-js-1.5"
+      },
+      "excel-js-1.6": {
+        "dest": "excel-js-1.6",
+        "moniker_range": "excel-js-1.6"
+      },
+      "excel-js-1.7": {
+        "dest": "excel-js-1.7",
+        "moniker_range": "excel-js-1.7"
+      },
+      "excel-js-1.8": {
+        "dest": "excel-js-1.8",
+        "moniker_range": "excel-js-1.8"
+      },
+      "excel-js-1.9": {
+        "dest": "excel-js-1.9",
+        "moniker_range": "excel-js-1.9"
+      },
+      "excel-js-1.10": {
+        "dest": "excel-js-1.10",
+        "moniker_range": "excel-js-1.10"
+      },
+      "excel-js-1.11": {
+        "dest": "excel-js-1.11",
+        "moniker_range": "excel-js-1.11"
+      },
+      "excel-js-1.12": {
+        "dest": "excel-js-1.12",
+        "moniker_range": "excel-js-1.12"
+      },
+      "excel-js-1.13": {
+        "dest": "excel-js-1.13",
+        "moniker_range": "excel-js-1.13"
+      },
+      "excel-js-1.14": {
+        "dest": "excel-js-1.14",
+        "moniker_range": "excel-js-1.14"
+      },
+      "excel-js-1.15": {
+        "dest": "excel-js-1.15",
+        "moniker_range": "excel-js-1.15"
+      },
+      "excel-js-1.16": {
+        "dest": "excel-js-1.16",
+        "moniker_range": "excel-js-1.16"
+      },
+      "excel-js-1.17": {
+        "dest": "excel-js-1.17",
+        "moniker_range": "excel-js-1.17"
+      },
+      "excel-js-1.18": {
+        "dest": "excel-js-1.18",
+        "moniker_range": "excel-js-1.18"
+      }, 
+      "excel-js-1.19": {
+        "dest": "excel-js-1.19",
+        "moniker_range": "excel-js-1.19"
+      }, 
+      "excel-js-1.20": {
+        "dest": "excel-js-1.20",
+        "moniker_range": "excel-js-1.20"
+      }, 
+      "excel-js-1.21": {
+        "dest": "excel-js-1.21",
+        "moniker_range": "excel-js-1.21"
+      }, 
+      "excel-js-desktop-1.1": {
+        "dest": "excel-js-desktop-1.1",
+        "moniker_range": "excel-js-desktop-1.1"
+      },
+      "excel-js-online": {
+        "dest": "excel-js-online",
+        "moniker_range": "excel-js-online"
+      },
+      "onenote-js-1.1": {
+        "dest": "onenote-js-1.1",
+        "moniker_range": "onenote-js-1.1"
+      },
+      "powerpoint-js-preview": {
+        "dest": "powerpoint-js-preview",
+        "moniker_range": "powerpoint-js-preview"
+      },
+      "powerpoint-js-1.1": {
+        "dest": "powerpoint-js-1.1",
+        "moniker_range": "powerpoint-js-1.1"
+      },
+      "powerpoint-js-1.2": {
+        "dest": "powerpoint-js-1.2",
+        "moniker_range": "powerpoint-js-1.2"
+      },
+      "powerpoint-js-1.3": {
+        "dest": "powerpoint-js-1.3",
+        "moniker_range": "powerpoint-js-1.3"
+      },
+      "powerpoint-js-1.4": {
+        "dest": "powerpoint-js-1.4",
+        "moniker_range": "powerpoint-js-1.4"
+      },
+      "powerpoint-js-1.5": {
+        "dest": "powerpoint-js-1.5",
+        "moniker_range": "powerpoint-js-1.5"
+      },
+      "powerpoint-js-1.6": {
+        "dest": "powerpoint-js-1.6",
+        "moniker_range": "powerpoint-js-1.6"
+      },
+      "powerpoint-js-1.7": {
+        "dest": "powerpoint-js-1.7",
+        "moniker_range": "powerpoint-js-1.7"
+      },
+      "powerpoint-js-1.8": {
+        "dest": "powerpoint-js-1.8",
+        "moniker_range": "powerpoint-js-1.8"
+      },
+      "powerpoint-js-1.9": {
+        "dest": "powerpoint-js-1.9",
+        "moniker_range": "powerpoint-js-1.9"
+      },
+      "powerpoint-js-1.10": {
+        "dest": "powerpoint-js-1.10",
+        "moniker_range": "powerpoint-js-1.10"
+      },
+      "visio-js-1.1": {
+        "dest": "visio-js-1.1",
+        "moniker_range": "visio-js-1.1"
+      },
+      "word-js-preview": {
+        "dest": "word-js-preview",
+        "moniker_range": "word-js-preview"
+      },
+      "word-js-1.1": {
+        "dest": "word-js-1.1",
+        "moniker_range": "word-js-1.1"
+      },
+      "word-js-1.2": {
+        "dest": "word-js-1.2",
+        "moniker_range": "word-js-1.2"
+      },
+      "word-js-1.3": {
+        "dest": "word-js-1.3",
+        "moniker_range": "word-js-1.3"
+      },
+      "word-js-1.3-hidden-document": {
+        "dest": "word-js-1.3-hidden-document",
+        "moniker_range": "word-js-1.3-hidden-document"
+      },
+      "word-js-1.4": {
+        "dest": "word-js-1.4",
+        "moniker_range": "word-js-1.4"
+      },
+      "word-js-1.4-hidden-document": {
+        "dest": "word-js-1.4-hidden-document",
+        "moniker_range": "word-js-1.4-hidden-document"
+      },
+      "word-js-1.5": {
+        "dest": "word-js-1.5",
+        "moniker_range": "word-js-1.5"
+      },
+      "word-js-1.5-hidden-document": {
+        "dest": "word-js-1.5-hidden-document",
+        "moniker_range": "word-js-1.5-hidden-document"
+      },
+      "word-js-1.6": {
+        "dest": "word-js-1.6",
+        "moniker_range": "word-js-1.6"
+      },
+      "word-js-1.7": {
+        "dest": "word-js-1.7",
+        "moniker_range": "word-js-1.7"
+      },
+      "word-js-1.8": {
+        "dest": "word-js-1.8",
+        "moniker_range": "word-js-1.8"
+      },
+      "word-js-desktop-1.1": {
+        "dest": "word-js-desktop-1.1",
+        "moniker_range": "word-js-desktop-1.1"
+      },
+      "word-js-1.9": {
+        "dest": "word-js-1.9",
+        "moniker_range": "word-js-1.9"
+      },
+      "word-js-desktop-1.2": {
+        "dest": "word-js-desktop-1.2",
+        "moniker_range": "word-js-desktop-1.2"
+      },
+      "word-js-desktop-1.3": {
+        "dest": "word-js-desktop-1.3",
+        "moniker_range": "word-js-desktop-1.3"
+      },
+      "word-js-desktop-1.4": {
+        "dest": "word-js-desktop-1.4",
+        "moniker_range": "word-js-desktop-1.4"
+      },
+      "word-js-desktop-1.5": {
+        "dest": "word-js-desktop-1.5",
+        "moniker_range": "word-js-desktop-1.5"
+      },
+      "word-js-online": {
+        "dest": "word-js-online",
+        "moniker_range": "word-js-online"
+      },
+      "common-js-toc": {
+        "dest": "common-js-toc",
+        "moniker_range": "common-js"
+      },
+      "common-js-preview-toc": {
+        "dest": "common-js-preview-toc",
+        "moniker_range": "common-js-preview"
+      },
+      "common-js": {
+        "dest": "common-js",
+        "moniker_range": "common-js || <outlook-js-preview || <excel-js-preview || <powerpoint-js-preview || <word-js-preview"
+      },
+      "common-js-preview": {
+        "dest": "common-js-preview",
+        "moniker_range": "common-js-preview || outlook-js-preview || excel-js-preview || onenote-js-1.1 || powerpoint-js-preview || word-js-preview"
+      },
+      "office-runtime": {
+        "dest": "office-runtime",
+        "moniker_range": "common-js-preview || outlook-js-preview || excel-js-preview || onenote-js-1.1 || powerpoint-js-preview || word-js-preview"
+      },
+      "all": {
+        "dest": "all",
+        "moniker_range": ">=common-js || >=outlook-js-1.1 || >=excel-js-1.1 || onenote-js-1.1 || >=powerpoint-js-1.1 || visio-js-1.1 || >=word-js-1.1"
+      }
+    },
+    "overwrite": [],
+    "externalReference": [],
+    "globalMetadata": {
+      "uhfHeaderId": "MSDocsHeader-Dev_Office",
+      "searchScope": ["Office Add-ins"],
+      "breadcrumb_path": "~/breadcrumb/toc.yml",
+      "extendBreadcrumb": true,
+      "ms.suite": "office",
+      "ms.author": "o365devx",
+      "apiPlatform": "javascript",
+      "author": "o365devx",
+      "ms.service": "microsoft-365",
+      "ms.subservice": "add-ins",
+      "ms.topic": "reference",
+      "feedback_system": "OpenSource",
+      "feedback_product_url": "/answers/tags/321/office-development",
+      "open_source_feedback_contributorGuideUrl": "https://github.com/OfficeDev/office-js-docs-reference/blob/main/Contributing.md",
+      "open_source_feedback_issueTitle": "",
+      "open_source_feedback_issueUrl": "https://github.com/OfficeDev/office-js-docs-reference/issues/new?template=3_customer-feedback.yml",
+      "open_source_feedback_productName": "Office Add-ins",
+      "titleSuffix": "Office Add-ins",
+      "ms.devlang": "javascript",
+      "products": [
+        "https://authoring-docs-microsoft.poolparty.biz/devrel/01e6eca5-e701-4cd9-a21f-56c9258f473e"
+      ]
+    },
+    "fileMetadata": {
+      "ms.service": {
+        "docs-ref-autogen/excel*/**": "excel",
+        "docs-ref-autogen/excel/office-runtime/**": "microsoft-365",
+        "docs-ref-autogen/onenote/**": "onenote",
+        "docs-ref-autogen/outlook*/**": "outlook",
+        "docs-ref-autogen/powerpoint*/**": "powerpoint",
+        "docs-ref-autogen/visio/**": "visio",
+        "docs-ref-autogen/word*/**": "word",
+        "requirement-sets/excel/**": "excel",
+        "requirement-sets/onenote/**": "onenote",
+        "requirement-sets/outlook/**": "outlook",
+        "requirement-sets/powerpoint/**": "powerpoint",
+        "requirement-sets/word/**": "word"
+      },
+      "products": {
+        "docs-ref-autogen/excel*/**": [
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/c43bb58b-1190-419b-8d18-e6052371b599",
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/01e6eca5-e701-4cd9-a21f-56c9258f473e"
+        ],
+        "docs-ref-autogen/onenote/**": [
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/5cf7b7ed-3af7-438f-a1ad-c5d5bd10d155",
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/01e6eca5-e701-4cd9-a21f-56c9258f473e"
+        ],
+        "docs-ref-autogen/outlook*/**": [
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/8ca32b3f-fa14-46df-b09a-9c4a591d6396",
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/01e6eca5-e701-4cd9-a21f-56c9258f473e"
+        ],
+        "docs-ref-autogen/powerpoint*/**": [
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/af64080b-70a9-4efa-8078-59a46ddbdaa4",
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/01e6eca5-e701-4cd9-a21f-56c9258f473e"
+        ],
+        "docs-ref-autogen/visio/**": [
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/9f8c47e1-09b5-4135-9988-4b3776e19124",
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/01e6eca5-e701-4cd9-a21f-56c9258f473e"
+        ],
+        "docs-ref-autogen/word*/**": [
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/264d03ab-bab8-454b-a56c-0fedead7f602",
+          "https://authoring-docs-microsoft.poolparty.biz/devrel/01e6eca5-e701-4cd9-a21f-56c9258f473e"
+        ]
+      },
+      "ms.topic": {
+        "docs-ref-autogen/**": "generated-reference"
+      }
+    },
+    "template": [],
+    "dest": "office-docs-ref-javascript"
+  }
+}

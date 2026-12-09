@@ -1,0 +1,90 @@
+{
+  "build": {
+    "content": [
+      {
+        "files": [
+          "**/*.md",
+          "**/*.yml"
+        ],
+        "exclude": [
+          "**/obj/**",
+          "**/includes/**",
+          "**/excludes/**",
+          "README.md",
+          "LICENSE",
+          "LICENSE-CODE",
+          "ThirdPartyNotices"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "files": [
+          "**/*.png",
+          "**/*.jpg",
+          "**/*.svg",
+          "**/*.gif",
+          "**/*.xlsx"
+        ],
+        "exclude": [
+          "**/obj/**",
+          "**/includes/**"
+        ]
+      }
+    ],
+    "overwrite": [],
+    "externalReference": [],
+    "globalMetadata": {
+      "uhfHeaderId": "MSDocsHeader-Dev_Office",
+      "searchScope": ["Office Add-ins"],
+      "breadcrumb_path": "/office/dev/add-ins/breadcrumb/toc.json",
+      "ms.suite": "office",
+      "ms.author": "o365devx",
+      "author": "o365devx",
+      "ms.topic": "article",
+      "ms.service": "microsoft-365",
+      "ms.subservice": "add-ins",
+      "feedback_system": "OpenSource",
+      "feedback_product_url": "https://aka.ms/office-addins-dev-questions",
+      "open_source_feedback_contributorGuideUrl": "https://github.com/OfficeDev/office-js-docs-pr/blob/main/Contributing.md",
+      "open_source_feedback_issueTitle": "",
+      "open_source_feedback_issueUrl": "https://github.com/OfficeDev/office-js-docs-pr/issues/new?template=3_customer-feedback.yml",
+      "open_source_feedback_productName": "Office Add-ins",
+      "titleSuffix": "Office Add-ins"
+    },
+    "fileMetadata": {
+      "feedback_system": {
+        "resources/resources-links-help.md": "None"
+      },
+      "ms.service": {
+        "excel/*.md": "excel",
+        "onenote/*.md": "onenote",
+        "outlook/*.md": "outlook",
+        "overview/*.md": "microsoft-365",
+        "powerpoint/*.md": "powerpoint",
+        "project/*.md": "project",
+        "reference/objectmodel/**/*.md": "outlook",
+        "visio/*.md": "visio",
+        "word/*.md": "word"
+      },
+      "ms.topic": {
+        "quickstarts/*.md": "quickstart",
+        "tutorials/*.md": "tutorial",
+        "reference/*.md": "reference",
+        "publish/*.md": "how-to",
+        "testing/*.md": "how-to"
+      },
+      "ms.custom": {
+        "quickstarts/*.md": "scenarios:getting-started; languages:JavaScript,TypeScript",
+        "tutorials/*.md": "scenarios:getting-started; languages:JavaScript,TypeScript"
+      },
+      "ms.update-cycle": {
+        "onenote/*.md": "1825-days",
+        "project/*.md": "1825-days",
+        "visio/*.md": "1825-days"
+      }
+    },
+    "template": [],
+    "dest": "office-js-docs-pr"
+  }
+}

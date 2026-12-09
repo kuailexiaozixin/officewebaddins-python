@@ -1,0 +1,76 @@
+### YamlMime:TSType
+name: Office.NodeDeletedEventArgs
+uid: office!Office.NodeDeletedEventArgs:interface
+package: office!
+fullName: Office.NodeDeletedEventArgs
+summary: Provides information about the deleted node that raised the nodeDeleted event.
+remarks: |-
+  #### Examples
+
+  ```TypeScript
+  // Event handler for the NodeDeleted event added in CustomXmlPart.addHandlerAsync.
+  function onNodeDeleted(eventArgs: Office.NodeDeletedEventArgs) {
+      // Logs information about the deleted node and its former sibling.
+      console.log("NodeDeleted event fired.");
+      console.log("  Is undo/redo: " + eventArgs.isUndoRedo);
+      eventArgs.oldNode.getXmlAsync((result) => {
+          if (result.status === Office.AsyncResultStatus.Succeeded) {
+              console.log("  Deleted node XML: " + result.value);
+          }
+      });
+      if (eventArgs.oldNextSibling) {
+          eventArgs.oldNextSibling.getXmlAsync((result) => {
+              if (result.status === Office.AsyncResultStatus.Succeeded) {
+              console.log("  Former next sibling XML: " + result.value);
+              }
+          });
+      }
+  }
+  ```
+
+isPreview: false
+isDeprecated: false
+type: interface
+properties:
+  - name: isUndoRedo
+    uid: office!Office.NodeDeletedEventArgs#isUndoRedo:member
+    package: office!
+    fullName: isUndoRedo
+    summary: Gets whether the node was deleted as part of an Undo/Redo action by the user.
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'isUndoRedo: boolean;'
+      return:
+        type: boolean
+  - name: oldNextSibling
+    uid: office!Office.NodeDeletedEventArgs#oldNextSibling:member
+    package: office!
+    fullName: oldNextSibling
+    summary: Gets the former next sibling of the node that was just deleted from the [Office.CustomXmlPart](xref:office!Office.CustomXmlPart:interface) object.
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'oldNextSibling: CustomXmlNode;'
+      return:
+        type: <xref uid="office!Office.CustomXmlNode:interface" />
+  - name: oldNode
+    uid: office!Office.NodeDeletedEventArgs#oldNode:member
+    package: office!
+    fullName: oldNode
+    summary: |-
+      Gets the node which was just deleted from the [Office.CustomXmlPart](xref:office!Office.CustomXmlPart:interface) object.
+
+      Note that this node may have children, if a subtree is being removed from the document. Also, this node will be a "disconnected" node in that you can query down from the node, but you cannot query up the tree - the node appears to exist alone.
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'oldNode: CustomXmlNode;'
+      return:
+        type: <xref uid="office!Office.CustomXmlNode:interface" />

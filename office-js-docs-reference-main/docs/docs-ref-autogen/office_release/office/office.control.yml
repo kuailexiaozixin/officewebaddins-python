@@ -1,0 +1,100 @@
+### YamlMime:TSType
+name: Office.Control
+uid: office!Office.Control:interface
+package: office!
+fullName: Office.Control
+summary: Represents an individual control or command and the state it should have.
+remarks: |-
+  For code samples showing how to use a `Control` object and its properties, see [Change the availability of add-in commands](https://learn.microsoft.com/office/dev/add-ins/design/disable-add-in-commands) and [Create custom contextual tabs](https://learn.microsoft.com/office/dev/add-ins/design/contextual-tabs)<!-- -->.
+
+  **Requirement set**: [RibbonApi 1.1](https://learn.microsoft.com/javascript/api/requirement-sets/common/ribbon-api-requirement-sets)
+
+  #### Used by
+
+  - [Office.Group](/javascript/api/office/office.group): [controls](/javascript/api/office/office.group#office-office-group-controls-member)
+  - [Office.Tab](/javascript/api/office/office.tab): [controls](/javascript/api/office/office.tab#office-office-tab-controls-member)
+
+  #### Examples
+
+  ```TypeScript
+  // This snippet enables a control (a button) in a custom ribbon tab.
+  // Note that "MyButton", "OfficeAddinTab1", and "CustomGroup111" are defined in the manifest.
+  const enableButton = async () => {
+      const button: Control = { id: "MyButton", enabled: true };
+      const parentGroup: Group = { id: "CustomGroup111", controls: [button] };
+      const parentTab: Tab = { id: "OfficeAddinTab1", groups: [parentGroup] };
+      const ribbonUpdater: RibbonUpdaterData = { tabs: [parentTab] };
+      Office.ribbon.requestUpdate(ribbonUpdater);
+  }
+  ```
+
+isPreview: false
+isDeprecated: false
+type: interface
+properties:
+  - name: enabled
+    uid: office!Office.Control#enabled:member
+    package: office!
+    fullName: enabled
+    summary: Indicates whether the control should be enabled or disabled. The default is `true`<!-- -->.
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'enabled?: boolean;'
+      return:
+        type: boolean
+  - name: id
+    uid: office!Office.Control#id:member
+    package: office!
+    fullName: id
+    summary: Identifier of the control as specified in the manifest.
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'id: string;'
+      return:
+        type: string
+  - name: visible
+    uid: office!Office.Control#visible:member
+    package: office!
+    fullName: visible
+    summary: Specifies whether the control is shown or hidden on a custom tab. The default is `true`<!-- -->.
+    remarks: |-
+      **Requirement set**: [RibbonApi 1.3](https://learn.microsoft.com/javascript/api/requirement-sets/common/ribbon-api-requirement-sets)
+
+      **Important**: The visibility of buttons and menu controls can be configured, but the visibility of individual items within a menu can't be configured.
+
+      #### Examples
+
+      ```TypeScript
+      // Hide the Export Report button from the ribbon.
+      const button: Office.Control = {
+          id: "Contoso.ExportReportButton",
+          visible: false
+      };
+
+      // Specify the button's parent group and tab.
+      const group: Office.Group = {
+          id: "Contoso.ReportingGroup",
+          controls: [button]
+      };
+      const tab: Office.Tab = {
+          id: "Contoso.UserToolsTab",
+          groups: [group]
+      };
+
+      // Apply the change to the ribbon.
+      const ribbonUpdater: Office.RibbonUpdaterData = { tabs: [tab] };
+      await Office.ribbon.requestUpdate(ribbonUpdater);
+      ```
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'visible?: boolean;'
+      return:
+        type: boolean

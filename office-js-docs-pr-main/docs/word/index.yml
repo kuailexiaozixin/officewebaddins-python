@@ -1,0 +1,77 @@
+### YamlMime:Landing
+
+title: Word add-ins documentation # < 60 chars
+summary: With Word add-ins, you can use familiar web technologies such as HTML, CSS, and JavaScript to build a solution that runs in Word across multiple platforms, including on the web, Windows, Mac, and iPad. Learn how to build, test, debug, and publish Word add-ins. # < 160 chars
+
+metadata:
+  title: Word add-ins documentation # Required; page title displayed in search results. Include the brand. < 60 chars.
+  description: Landing page that lists resources for learning about Word add-ins. # Required; article description that is displayed in search results. < 160 chars.
+  ms.service: word #Required
+  ms.topic: landing-page # Required
+  ms.date: 02/25/2026 #Required; mm/dd/yyyy format.
+  ms.localizationpriority: high
+
+# linkListType: architecture | concept | deploy | download | get-started | how-to-guide | learn | overview | quickstart | reference | sample | tutorial | video | whats-new
+
+landingContent:
+# Cards and links should be based on top customer tasks or top subjects
+# Start card title with a verb
+  # Card (optional)
+  - title: About Word add-ins
+    linkLists:
+      - linkListType: overview
+        links:
+          - text: What are Word add-ins?
+            url: word-add-ins-programming-overview.md
+      - linkListType: quickstart
+        links:
+          - text: Build your first Word add-in
+            url: ../quickstarts/word-quickstart-yo.md
+          - text: Explore APIs with Script Lab
+            url: ../overview/explore-with-script-lab.md       
+      - linkListType: how-to-guide
+        links:
+          - text: Use the Word JavaScript API to interact with document content and metadata
+            url: word-add-ins-core-concepts.md
+          - text: Test and debug a Word add-in
+            url: ../testing/test-debug-office-add-ins.md
+          - text: Troubleshoot a Word add-in
+            url: word-add-ins-troubleshooting.md
+          - text: Deploy and publish a Word add-in
+            url: ../publish/publish.md
+      - linkListType: sample
+        links:
+          - text: Import a Word document template with a Word add-in
+            url: import-template.md
+          - text: Manage citations through your Word add-in
+            url: citation-management.md
+
+  # Card (optional)
+  - title: Key Office Add-ins concepts
+    linkLists:
+      - linkListType: overview
+        links:
+          - text: Office Add-ins platform overview
+            url: ../overview/office-add-ins.md
+      - linkListType: concept
+        links:
+          - text: Core concepts for Office Add-ins
+            url: ../overview/core-concepts-office-add-ins.md
+          - text: Design Office Add-ins
+            url: ../design/add-in-design.md
+          - text: Develop Office Add-ins
+            url: ../develop/develop-overview.md
+
+  # Card
+  - title: Resources
+    linkLists:
+      - linkListType: reference
+        links:
+          - text: Ask questions
+            url: https://stackoverflow.com/questions/tagged/office-js
+          - text: Request features
+            url: https://aka.ms/m365dev-suggestions
+          - text: Report issues
+            url: https://github.com/officedev/office-js/issues
+          - text: Office Add-ins additional resources
+            url: ../resources/resources-links-help.md

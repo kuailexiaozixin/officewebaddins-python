@@ -1,0 +1,173 @@
+### YamlMime:TSType
+name: PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions
+uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions:interface
+package: powerpoint!
+fullName: PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions
+summary: Represents the properties of available sensitivity labels in PowerPoint.
+remarks: |-
+  [API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)
+
+  #### Used by
+
+  - [PowerPoint.SensitivityLabelDetails](/javascript/api/powerpoint/powerpoint.sensitivitylabeldetails): [load](/javascript/api/powerpoint/powerpoint.sensitivitylabeldetails#powerpoint-powerpoint-sensitivitylabeldetails-load-member(1))
+
+isPreview: true
+isDeprecated: false
+type: interface
+properties:
+  - name: $all
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#$all:member
+    package: powerpoint!
+    fullName: $all
+    summary: Specifying `$all` for the load options loads all the scalar properties (such as `Range.address`<!-- -->) but not the navigational properties (such as `Range.format.fill.color`<!-- -->).
+    remarks: ''
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: '$all?: boolean;'
+      return:
+        type: boolean
+  - name: abacAttributeValues
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#abacAttributeValues:member
+    package: powerpoint!
+    fullName: abacAttributeValues
+    summary: Gets the attribute-based access control (ABAC) attribute values currently applied to this sensitivity label. Returns an empty array when no ABAC attributes are applied or this label is not ABAC-enabled.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'abacAttributeValues?: boolean;'
+      return:
+        type: boolean
+  - name: color
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#color:member
+    package: powerpoint!
+    fullName: color
+    summary: Gets the color of the sensitivity label.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'color?: boolean;'
+      return:
+        type: boolean
+  - name: id
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#id:member
+    package: powerpoint!
+    fullName: id
+    summary: Gets the unique ID of the sensitivity label.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'id?: boolean;'
+      return:
+        type: boolean
+  - name: isAbacAttributesRequired
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#isAbacAttributesRequired:member
+    package: powerpoint!
+    fullName: isAbacAttributesRequired
+    summary: Gets whether ABAC attribute selections are required to apply this label. If `true`<!-- -->, callers must supply attribute values when applying the label; otherwise the update returns `SensitivityLabelUpdateResult.MissingRequiredAttributes`<!-- -->.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'isAbacAttributesRequired?: boolean;'
+      return:
+        type: boolean
+  - name: isAbacEnabled
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#isAbacEnabled:member
+    package: powerpoint!
+    fullName: isAbacEnabled
+    summary: Gets whether this label is attribute-based access control (ABAC) enabled. Returns `false` when the host's labeling capabilities don't include `attributeBasedAccessControlEnabled`<!-- -->.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'isAbacEnabled?: boolean;'
+      return:
+        type: boolean
+  - name: isEnabled
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#isEnabled:member
+    package: powerpoint!
+    fullName: isEnabled
+    summary: Gets a value indicating whether the label is enabled.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'isEnabled?: boolean;'
+      return:
+        type: boolean
+  - name: name
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#name:member
+    package: powerpoint!
+    fullName: name
+    summary: Gets the name of the sensitivity label.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'name?: boolean;'
+      return:
+        type: boolean
+  - name: order
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#order:member
+    package: powerpoint!
+    fullName: order
+    summary: Gets the priority of the sensitivity label, with 0 as lowest priority.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'order?: boolean;'
+      return:
+        type: boolean
+  - name: protectionType
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#protectionType:member
+    package: powerpoint!
+    fullName: protectionType
+    summary: Gets a value indicating the protection type provided by this label.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'protectionType?: boolean;'
+      return:
+        type: boolean
+  - name: siteId
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#siteId:member
+    package: powerpoint!
+    fullName: siteId
+    summary: Gets the unique ID of the tenant which the sensitivity label is belonged.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'siteId?: boolean;'
+      return:
+        type: boolean
+  - name: tooltip
+    uid: powerpoint!PowerPoint.Interfaces.SensitivityLabelDetailsLoadOptions#tooltip:member
+    package: powerpoint!
+    fullName: tooltip
+    summary: Gets the description of the sensitivity label.
+    remarks: '[API set: PowerPointApi BETA (PREVIEW ONLY)](/javascript/api/requirement-sets/powerpoint/powerpoint-api-requirement-sets)'
+
+    isPreview: true
+    isDeprecated: false
+    syntax:
+      content: 'tooltip?: boolean;'
+      return:
+        type: boolean

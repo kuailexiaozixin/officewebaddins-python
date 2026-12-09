@@ -1,0 +1,34 @@
+# Python 运行产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Node 运行产物
+node_modules/
+dist/
+build/
+
+# 敏感凭证与运行时数据（绝不入公开仓库）
+*.pem
+*.key
+*.pfx
+*.p12
+*.sesskey
+*.log
+*.db
+# 只忽略项目根的运行数据目录，examples 内的示例数据（如 viz-excel/data/samples）保留
+/data/
+
+# 同步器状态（已移除，历史残留也忽略）
+.sync_upstream/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp

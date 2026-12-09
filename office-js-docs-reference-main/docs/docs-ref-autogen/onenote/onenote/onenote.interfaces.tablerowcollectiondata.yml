@@ -1,0 +1,28 @@
+### YamlMime:TSType
+name: OneNote.Interfaces.TableRowCollectionData
+uid: onenote!OneNote.Interfaces.TableRowCollectionData:interface
+package: onenote!
+fullName: OneNote.Interfaces.TableRowCollectionData
+summary: An interface describing the data returned by calling `tableRowCollection.toJSON()`<!-- -->.
+remarks: |-
+  #### Used by
+
+  - [OneNote.TableRowCollection](/javascript/api/onenote/onenote.tablerowcollection): [toJSON](/javascript/api/onenote/onenote.tablerowcollection#onenote-onenote-tablerowcollection-tojson-member(1))
+
+isPreview: false
+isDeprecated: false
+type: interface
+properties:
+  - name: items
+    uid: onenote!OneNote.Interfaces.TableRowCollectionData#items:member
+    package: onenote!
+    fullName: items
+    summary: ''
+    remarks: ''
+
+    isPreview: false
+    isDeprecated: false
+    syntax:
+      content: 'items?: OneNote.Interfaces.TableRowData[];'
+      return:
+        type: <xref uid="onenote!OneNote.Interfaces.TableRowData:interface" />[]

@@ -1,0 +1,206 @@
+---
+title: Validate an Exchange add-in identity token
+description: Learn how to validate an Exchange user identity token for your Outlook add-in, including claim checks, signature verification, domain validation, and unique user ID generation.
+ms.date: 09/01/2026
+ms.topic: how-to
+ms.localizationpriority: medium
+---
+
+# Validate an Exchange identity token
+
+[!INCLUDE [legacy-exchange-token-deprecation](../includes/legacy-exchange-token-deprecation.md)]
+
+Your Outlook add-in can send you an Exchange user identity token, but before you trust the request, validate the token to confirm it came from the Exchange server you expect. Exchange user identity tokens are JSON Web Tokens (JWT) as defined in [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.txt).
+
+To validate the identity token and get the user's unique identifier, follow these four steps:
+
+1. Extract the JWT from a Base64-encoded URL string.
+1. Verify that the token is well-formed, that it's for your Outlook add-in, that it hasn't expired, and that you can extract a valid authentication metadata document URL.
+1. Retrieve the authentication metadata document from the Exchange server and validate the token signature.
+1. Compute a unique identifier by concatenating the user's Exchange ID with the authentication metadata document URL.
+
+## Extract the JSON Web Token
+
+The token returned from [getUserIdentityTokenAsync](/javascript/api/outlook/office.mailbox#outlook-office-mailbox-getuseridentitytokenasync-member(1)) is an encoded string representation of the token. In this form, per RFC 7519, all JWTs have three parts, separated by a period. The format is as follows.
+
+```json
+{header}.{payload}.{signature}
+```
+
+The header and payload should be Base64-decoded to obtain a JSON representation of each part. The signature should be Base64-decoded to obtain a byte array containing the binary signature.
+
+For more information about the contents of the token, see [Inside the Exchange identity token](inside-the-identity-token.md).
+
+After you have the three decoded components, validate the token contents.
+
+## Validate token contents
+
+To validate the token contents, you should check the following:
+
+- Check the header and verify that the:
+  - `typ` claim is set to `JWT`.
+  - `alg` claim is set to `RS256`.
+  - `x5t` claim is present.
+
+- Check the payload and verify that the:
+  - `amurl` claim inside the `appctx` is set to the location of an authorized token signing key manifest file. For example, the expected `amurl` value for Microsoft 365 is `https://outlook.office365.com:443/autodiscover/metadata/json/1`. See the next section [Verify the domain](#verify-the-domain) for additional information.
+  - Current time is between the times specified in the `nbf` and `exp` claims. The `nbf` claim specifies the earliest time that the token is considered valid, and the `exp` claim specifies the expiration time for the token. Allow for some variation in clock settings between servers.
+  - `aud` claim is the expected URL for your add-in.
+  - `version` claim inside the `appctx` claim is set to `ExIdTok.V1`.
+
+### Verify the domain
+
+When implementing the verification logic described in the previous section, you must also require that the domain of the `amurl` claim matches the Autodiscover domain for the user. To do so, you'll need to use or implement [Autodiscover for Exchange](/exchange/client-developer/exchange-web-services/autodiscover-for-exchange).
+
+- For Exchange Online, confirm that the `amurl` is a well-known domain (`https://outlook.office365.com:443/autodiscover/metadata/json/1`), or belongs to a geo-specific or specialty cloud ([Office 365 URLs and IP address ranges](/microsoft-365/enterprise/urls-and-ip-address-ranges?view=o365-worldwide&preserve-view=true)).
+
+- If your add-in service has a preexisting configuration with the user's tenant, then you can establish if this `amurl` is trusted.
+
+- For an [Exchange hybrid deployment](/microsoft-365/enterprise/configure-exchange-server-for-hybrid-modern-authentication?view=o365-worldwide&preserve-view=true), use OAuth-based Autodiscover to verify the domain expected for the user. However, while the user needs to authenticate as part of the Autodiscover flow, your add-in should never collect the user's credentials and do basic authentication.
+
+If your add-in can't verify the `amurl` using any of these options, you may choose to have your add-in shut down gracefully with an appropriate notification to the user if authentication is necessary for the add-in's workflow.
+
+## Validate the identity token signature
+
+After you confirm that the JWT contains the required claims, validate the token signature.
+
+### Retrieve the public signing key
+
+The first step is to retrieve the public key that corresponds to the certificate that the Exchange server used to sign the token. The key is found in the authentication metadata document. This document is a JSON file hosted at the URL specified in the `amurl` claim.
+
+The authentication metadata document uses the following format.
+
+```json
+{
+    "id": "_70b34511-d105-4e2b-9675-39f53305bb01",
+    "version": "1.0",
+    "name": "Exchange",
+    "realm": "*",
+    "serviceName": "00000002-0000-0ff1-ce00-000000000000",
+    "issuer": "00000002-0000-0ff1-ce00-000000000000@*",
+    "allowedAudiences": [
+        "00000002-0000-0ff1-ce00-000000000000@*"
+    ],
+    "keys": [
+        {
+            "usage": "signing",
+            "keyinfo": {
+                "x5t": "enh9BJrVPU5ijV1qjZjV-fL2bco"
+            },
+            "keyvalue": {
+                "type": "x509Certificate",
+                "value": "MIIHNTCC..."
+            }
+        }
+    ],
+    "endpoints": [
+        {
+            "location": "https://by2pr06mb2229.namprd06.prod.outlook.com:444/autodiscover/metadata/json/1",
+            "protocol": "OAuth2",
+            "usage": "metadata"
+        }
+    ]
+}
+```
+
+The available signing keys are in the `keys` array. Select the correct key by ensuring that the `x5t` value in the `keyinfo` property matches the `x5t` value in the header of the token. The public key is inside the `value` property in the `keyvalue` property, stored as a Base64-encoded byte array.
+
+After you have the correct public key, verify the signature. The signed data is the first two parts of the encoded token, separated by a period:
+
+```json
+{header}.{payload}
+```
+
+## Compute the unique ID for an Exchange account
+
+Create a unique identifier for an Exchange account by concatenating the authentication metadata document URL with the Exchange identifier for the account. Use this unique identifier to create a single sign-on (SSO) system for your Outlook add-in's web service. For details about using the unique identifier for SSO, see [Authenticate a user with an identity token in an add-in](authenticate-a-user-with-an-identity-token.md).
+
+## Use a library to validate the token
+
+Several libraries can parse and validate JWTs. Microsoft provides the `System.IdentityModel.Tokens.Jwt` library for validating Exchange user identity tokens.
+
+> [!IMPORTANT]
+> We no longer recommend the Exchange Web Services Managed API because the Microsoft.Exchange.WebServices.Auth.dll, though still available, is now obsolete and relies on unsupported libraries like Microsoft.IdentityModel.Extensions.dll.
+
+### System.IdentityModel.Tokens.Jwt
+
+The [System.IdentityModel.Tokens.Jwt](https://www.nuget.org/packages/System.IdentityModel.Tokens.Jwt) library can parse the token and perform validation, but your code still needs to parse the `appctx` claim and retrieve the public signing key.
+
+```cs
+// Load the encoded token
+string encodedToken = "...";
+JwtSecurityToken jwt = new JwtSecurityToken(encodedToken);
+
+// Parse the appctx claim to get the auth metadata url
+string authMetadataUrl = string.Empty;
+var appctx = jwt.Claims.FirstOrDefault(claim => claim.Type == "appctx");
+if (appctx != null)
+{
+    var AppContext = JsonConvert.DeserializeObject<ExchangeAppContext>(appctx.Value);
+
+    // Token version check
+    if (string.Compare(AppContext.Version, "ExIdTok.V1", StringComparison.InvariantCulture) != 0) {
+        // Fail validation
+    }
+
+    authMetadataUrl = AppContext.MetadataUrl;
+}
+
+// Use System.IdentityModel.Tokens.Jwt library to validate standard parts
+JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
+TokenValidationParameters tvp = new TokenValidationParameters();
+
+tvp.ValidateIssuer = false;
+tvp.ValidateAudience = true;
+tvp.ValidAudience = "{URL to add-in}";
+tvp.ValidateIssuerSigningKey = true;
+// GetSigningKeys downloads the auth metadata doc and
+// returns a List<SecurityKey>
+tvp.IssuerSigningKeys = GetSigningKeys(authMetadataUrl);
+tvp.ValidateLifetime = true;
+
+try
+{
+    var claimsPrincipal = tokenHandler.ValidateToken(encodedToken, tvp, out SecurityToken validatedToken);
+
+    // If no exception, all standard checks passed
+}
+catch (SecurityTokenValidationException ex)
+{
+    // Validation failed
+}
+```
+
+The `ExchangeAppContext` class is defined as follows:
+
+```cs
+using Newtonsoft.Json;
+
+/// <summary>
+/// Representation of the appctx claim in an Exchange user identity token.
+/// </summary>
+public class ExchangeAppContext
+{
+    /// <summary>
+    /// The Exchange identifier for the user
+    /// </summary>
+    [JsonProperty("msexchuid")]
+    public string ExchangeUid { get; set; }
+
+    /// <summary>
+    /// The token version
+    /// </summary>
+    public string Version { get; set; }
+
+    /// <summary>
+    /// The URL to download authentication metadata
+    /// </summary>
+    [JsonProperty("amurl")]
+    public string MetadataUrl { get; set; }
+}
+```
+
+## See also
+
+- [Inside the Exchange identity token in an Outlook add-in](inside-the-identity-token.md)
+- [Authenticate a user with an identity token in an add-in](authenticate-a-user-with-an-identity-token.md)

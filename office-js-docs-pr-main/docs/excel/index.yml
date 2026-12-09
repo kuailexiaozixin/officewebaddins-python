@@ -1,0 +1,85 @@
+### YamlMime:Landing
+
+title: Excel add-ins documentation # < 60 chars
+summary: Build Excel add-ins with HTML, CSS, and JavaScript. Start with a quickstart or tutorial, explore Excel APIs, and learn how to test, deploy, and publish. # < 160 chars
+
+metadata:
+  title: Excel add-ins documentation # Required; page title displayed in search results. Include the brand. < 60 chars.
+  description: Learn to build Excel add-ins that automate workbook tasks, add custom functions, and create web-based experiences across platforms. # Required; article description that is displayed in search results. < 160 chars.
+  ms.service: excel #Required
+  ms.topic: landing-page # Required
+  ms.date: 08/18/2026 #Required; mm/dd/yyyy format.
+  ms.localizationpriority: high
+  ai-usage: ai-assisted
+
+# linkListType: architecture | concept | deploy | download | get-started | how-to-guide | learn | overview | quickstart | reference | sample | tutorial | video | whats-new
+
+landingContent:
+# Cards and links should be based on top customer tasks or top subjects
+# Start card title with a verb
+  - title: Get started with Excel add-ins
+    linkLists:
+      - linkListType: overview
+        links:
+          - text: Build Excel add-ins with Office Add-ins
+            url: excel-add-ins-overview.md
+      - linkListType: quickstart
+        links:
+          - text: Build your first Excel task pane add-in
+            url: ../quickstarts/excel-quickstart-jquery.md
+      - linkListType: tutorial
+        links:
+          - text: Excel add-in tutorial
+            url: ../tutorials/excel-tutorial.md
+      - linkListType: learn
+        links:
+          - text: Explore Office JavaScript API using Script Lab
+            url: ../overview/explore-with-script-lab.md
+
+  - title: Build with Excel JavaScript APIs
+    linkLists:
+      - linkListType: how-to-guide
+        links:
+          - text: Core Excel object model concepts
+            url: excel-add-ins-core-concepts.md
+          - text: Use data types in an Excel add-in (preview)
+            url: excel-data-types-overview.md
+          - text: Create custom functions in Excel
+            url: custom-functions-overview.md
+
+  - title: Test, deploy, and publish Excel add-ins
+    linkLists:
+      - linkListType: how-to-guide
+        links:
+          - text: Test Office Add-ins
+            url: ../testing/test-debug-office-add-ins.md
+          - text: Deploy and publish Office Add-ins
+            url: ../publish/publish.md
+
+  - title: Learn key Office Add-ins concepts
+    linkLists:
+      - linkListType: overview
+        links:
+          - text: Office Add-ins platform overview
+            url: ../overview/office-add-ins.md
+      - linkListType: concept
+        links:
+          - text: Office Add-in development lifecycle overview
+            url: ../overview/core-concepts-office-add-ins.md
+          - text: Design the UI of Office Add-ins
+            url: ../design/add-in-design.md
+          - text: Develop Office Add-ins
+            url: ../develop/develop-overview.md
+
+  - title: Get help and resources
+    linkLists:
+      - linkListType: reference
+        links:
+          - text: Ask questions
+            url: https://stackoverflow.com/questions/tagged/office-js
+          - text: Microsoft 365 Developer Platform
+            url: https://techcommunity.microsoft.com/category/microsoft365/ideas/microsoft365developerplatform
+          - text: Report issues
+            url: https://github.com/officedev/office-js/issues
+          - text: Office Add-ins additional resources
+            url: ../resources/resources-links-help.md

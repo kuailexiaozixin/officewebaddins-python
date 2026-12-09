@@ -1,0 +1,1222 @@
+{
+  "tables": {
+    "iris": [
+      "sepal_length",
+      "sepal_width",
+      "petal_length",
+      "petal_width",
+      "species"
+    ],
+    "auto_mpg": [
+      "mpg",
+      "cylinders",
+      "displacement",
+      "horsepower",
+      "weight",
+      "acceleration",
+      "model_year",
+      "origin",
+      "car_name"
+    ],
+    "wine": [
+      "class",
+      "alcohol",
+      "malic_acid",
+      "ash",
+      "alcalinity_of_ash",
+      "magnesium",
+      "total_phenols",
+      "flavanoids",
+      "nonflavanoid_phenols",
+      "proanthocyanins",
+      "color_intensity",
+      "hue",
+      "od280_od315",
+      "proline"
+    ],
+    "beijing_pm25_2010q1": [
+      "date",
+      "pm25_avg",
+      "pm25_min",
+      "pm25_max",
+      "pm25_open",
+      "pm25_close",
+      "hours"
+    ],
+    "china_population_2020": [
+      "province",
+      "short_name",
+      "population",
+      "lat",
+      "lon"
+    ],
+    "karate_club": [
+      "member_id",
+      "friend_id",
+      "weight"
+    ],
+    "themeriver_demo": [
+      "date",
+      "metric",
+      "value"
+    ],
+    "roc_demo": [
+      "label",
+      "probability",
+      "class",
+      "alcohol"
+    ]
+  },
+  "sources": {
+    "iris": {
+      "file": "iris.csv",
+      "source": "UCI · Iris (Fisher, 1936)",
+      "rows": 150
+    },
+    "auto_mpg": {
+      "file": "auto_mpg.csv",
+      "source": "UCI · Auto MPG (Quinlan, 1993)",
+      "rows": 398
+    },
+    "wine": {
+      "file": "wine.csv",
+      "source": "UCI · Wine (Forina, 1991)",
+      "rows": 178
+    },
+    "beijing_pm25_2010q1": {
+      "file": "beijing_pm25_2010q1.csv",
+      "source": "UCI · Beijing PM2.5 00381 (2010Q1)",
+      "rows": 87
+    },
+    "china_population_2020": {
+      "file": "china_population_2020.csv",
+      "source": "国家统计局·七普公报第三号",
+      "rows": 31
+    },
+    "karate_club": {
+      "file": "karate_club.csv",
+      "source": "Zachary Karate Club (1977)",
+      "rows": 77
+    },
+    "themeriver_demo": {
+      "file": "themeriver_demo.csv",
+      "source": "派生自 UCI Beijing PM2.5 长表",
+      "rows": 435
+    },
+    "roc_demo": {
+      "file": "roc_demo.csv",
+      "source": "派生自 UCI Wine（label+概率）",
+      "rows": 178
+    }
+  },
+  "charts": {
+    "box": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "鸢尾花 4 指标箱线图"
+    },
+    "echarts_boxplot": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "鸢尾花交互箱线图"
+    },
+    "hist": {
+      "table": "iris",
+      "params": {
+        "y": [
+          2
+        ]
+      },
+      "desc": "花瓣长度直方图"
+    },
+    "density": {
+      "table": "iris",
+      "params": {
+        "y": [
+          2
+        ]
+      },
+      "desc": "花瓣长度核密度"
+    },
+    "density2d": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4
+      },
+      "desc": "MPG × 车重 散点/密度"
+    },
+    "scatter": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4
+      },
+      "desc": "MPG × 车重 散点/密度"
+    },
+    "echarts_scatter": {
+      "table": "iris",
+      "params": {
+        "x": 0,
+        "y": 1
+      },
+      "desc": "交互散点（花萼长宽）"
+    },
+    "bubble": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4,
+        "z": 3
+      },
+      "desc": "MPG×车重，气泡=马力"
+    },
+    "scatter3d": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4,
+        "z": 3
+      },
+      "desc": "MPG/车重/马力 3D散点"
+    },
+    "surface": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4,
+        "z": 3
+      },
+      "desc": "3D 曲面(网格插值)"
+    },
+    "violin": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "4 指标小提琴图"
+    },
+    "beeswarm": {
+      "table": "iris",
+      "params": {
+        "y": [
+          2
+        ]
+      },
+      "desc": "花瓣长度蜂群图"
+    },
+    "ridgeline": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "4 指标山脊线"
+    },
+    "qq_plot": {
+      "table": "iris",
+      "params": {
+        "y": [
+          2
+        ]
+      },
+      "desc": "花瓣长度 QQ 图"
+    },
+    "pp_plot": {
+      "table": "iris",
+      "params": {
+        "y": [
+          2
+        ]
+      },
+      "desc": "花瓣长度 PP 图"
+    },
+    "ecdf": {
+      "table": "iris",
+      "params": {
+        "y": [
+          2
+        ]
+      },
+      "desc": "花瓣长度经验累积分布"
+    },
+    "prob_dist": {
+      "table": "iris",
+      "params": {
+        "y": [
+          2
+        ]
+      },
+      "desc": "花瓣长度概率分布"
+    },
+    "lorenz": {
+      "table": "iris",
+      "params": {
+        "y": 2
+      },
+      "desc": "花瓣长度洛伦兹曲线"
+    },
+    "heatmap": {
+      "table": "iris",
+      "params": {
+        "x": 4,
+        "y": 2
+      },
+      "desc": "物种×花瓣长 计数热力"
+    },
+    "echarts_heatmap": {
+      "table": "iris",
+      "params": {
+        "x": 4,
+        "y": 2
+      },
+      "desc": "物种×花瓣长 交互热力"
+    },
+    "corr": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "鸢尾花 4 指标相关矩阵"
+    },
+    "corr_signif": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "相关显著性热力"
+    },
+    "corr_ci": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "相关置信区间热力"
+    },
+    "echarts_corr": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "交互相关热力"
+    },
+    "echarts_corr_stats": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "交互相关统计热力"
+    },
+    "splom": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "4 指标矩阵散点"
+    },
+    "pca": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "鸢尾花 PCA（按物种着色）"
+    },
+    "pca_biplot": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "PCA 双标图"
+    },
+    "tsne": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "t-SNE 降维（按物种着色）"
+    },
+    "kmeans": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "鸢尾花 KMeans 聚类"
+    },
+    "dendrogram": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "层次聚类树状图"
+    },
+    "elbow": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "聚类手肘图"
+    },
+    "silhouette": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "聚类轮廓图"
+    },
+    "gmm": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "GMM 高斯混合聚类"
+    },
+    "pam": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "PAM 中心点聚类"
+    },
+    "fcm": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "FCM 模糊聚类"
+    },
+    "gap_stat": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "Gap 统计量图"
+    },
+    "bic_aic": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "BIC/AIC 准则图"
+    },
+    "dbscan": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "DBSCAN 密度聚类"
+    },
+    "mean_shift": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "names": 4
+      },
+      "desc": "均值漂移聚类"
+    },
+    "radar": {
+      "table": "iris",
+      "params": {
+        "x": 4,
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "3 物种 × 4 指标雷达"
+    },
+    "echarts_radar": {
+      "table": "iris",
+      "params": {
+        "x": 4,
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "3 物种 × 4 指标交互雷达"
+    },
+    "parallel_coords": {
+      "table": "iris",
+      "params": {
+        "y": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "desc": "4 指标平行坐标"
+    },
+    "bar": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "barh": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "line": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "y": [
+          1
+        ]
+      },
+      "desc": "2010年Q1 每日 PM2.5 折线"
+    },
+    "area": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "y": [
+          1
+        ]
+      },
+      "desc": "2010年Q1 每日 PM2.5 面积"
+    },
+    "combo": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "diverging": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "lollipop": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "pareto": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "echarts_bar": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "echarts_line": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "y": [
+          1
+        ]
+      },
+      "desc": "2010年Q1 每日 PM2.5 交互折线"
+    },
+    "echarts_combo": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "echarts_funnel": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份(70-82)看 MPG 油耗趋势/对比"
+    },
+    "stack_bar": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0,
+          4
+        ]
+      },
+      "desc": "年份 × 多数值列堆叠"
+    },
+    "stack_area": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0,
+          4
+        ]
+      },
+      "desc": "年份 × 多数值列堆叠"
+    },
+    "percent_stack": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0,
+          4
+        ]
+      },
+      "desc": "年份 × 多数值列堆叠"
+    },
+    "percent_stack_area": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0,
+          4
+        ]
+      },
+      "desc": "年份 × 多数值列堆叠"
+    },
+    "echarts_stack_guide": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0,
+          4
+        ]
+      },
+      "desc": "年份 × 多数值列堆叠"
+    },
+    "stream": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "y": [
+          1,
+          2
+        ]
+      },
+      "desc": "每日 PM2.5 河流图"
+    },
+    "bar3d": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "年份×MPG 3D柱"
+    },
+    "waterfall": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 8,
+        "y": [
+          0
+        ]
+      },
+      "desc": "各车型 MPG 瀑布(取前若干行)"
+    },
+    "gantt": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "start": 4,
+        "end": 5
+      },
+      "desc": "2010年1-3月每日 PM2.5 开/收范围甘特"
+    },
+    "bullet": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 7,
+        "value": 0,
+        "target": 4
+      },
+      "desc": "按产地看 MPG 与目标(weight)对比"
+    },
+    "butterfly": {
+      "table": "auto_mpg",
+      "params": {
+        "names": 8,
+        "left": 0,
+        "right": 4
+      },
+      "desc": "车型 MPG vs 车重 蝴蝶图(取前若干行)"
+    },
+    "pyramid": {
+      "table": "auto_mpg",
+      "params": {
+        "names": 8,
+        "left": 0,
+        "right": 4
+      },
+      "desc": "车型金字塔图(取前若干行)"
+    },
+    "dumbbell": {
+      "table": "auto_mpg",
+      "params": {
+        "names": 8,
+        "left": 0,
+        "right": 4
+      },
+      "desc": "车型维度 MPG vs 车重 哑铃图(取前若干行)"
+    },
+    "slope": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "names": 0,
+        "start": 4,
+        "end": 5
+      },
+      "desc": "每日 PM2.5 开盘→收盘 坡度图(取前若干行)"
+    },
+    "hexbin": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4
+      },
+      "desc": "MPG × 车重 散点/密度"
+    },
+    "contour_density": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4
+      },
+      "desc": "MPG × 车重 散点/密度"
+    },
+    "marginal_scatter": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4
+      },
+      "desc": "MPG × 车重 散点/密度"
+    },
+    "bcg": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 0,
+        "y": 4,
+        "names": 8,
+        "z": 3
+      },
+      "desc": "波士顿矩阵：x=MPG y=车重 names=车型"
+    },
+    "errorbar": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": 0,
+        "err": 3
+      },
+      "desc": "按年份 MPG 误差线(误差=马力演示)"
+    },
+    "capability": {
+      "table": "auto_mpg",
+      "params": {
+        "y": 0,
+        "value": 0,
+        "names": 8
+      },
+      "desc": "MPG 过程能力分析"
+    },
+    "xbar_r_chart": {
+      "table": "auto_mpg",
+      "params": {
+        "y": 0,
+        "group": 1
+      },
+      "desc": "按气缸数分组 MPG 均值-极差控制图"
+    },
+    "small_multiples": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": 0,
+        "group": 7
+      },
+      "desc": "按产地(3组)分面 年份×MPG"
+    },
+    "funnel": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ]
+      },
+      "desc": "按出厂年份 MPG 漏斗(演示)"
+    },
+    "pie": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "donut": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "treemap": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "waffle": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "wordcloud": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "mosaic": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "echarts_pie": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "echarts_rose": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "echarts_circle_treemap": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "echarts_treemap": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "31 省常住人口(七普) 部分整体/占比"
+    },
+    "echarts_sunburst": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2,
+        "series": 1
+      },
+      "desc": "31 省人口旭日图(series=省名别名)"
+    },
+    "echarts_truncated": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ],
+        "break": "20|30"
+      },
+      "desc": "MPG 截断柱状图"
+    },
+    "echarts_truncated_barh": {
+      "table": "auto_mpg",
+      "params": {
+        "x": 6,
+        "y": [
+          0
+        ],
+        "break": "20|30"
+      },
+      "desc": "MPG 截断条形图"
+    },
+    "mantel_test": {
+      "table": "wine",
+      "params": {
+        "y": [
+          1,
+          2,
+          3
+        ],
+        "y2": [
+          6,
+          7,
+          13
+        ]
+      },
+      "desc": "两组化学指标 Mantel 检验"
+    },
+    "forest_plot": {
+      "table": "wine",
+      "params": {
+        "names": 0,
+        "y": 1,
+        "value": 1,
+        "err": 2
+      },
+      "desc": "3 类葡萄酒酒精森林图(演示)"
+    },
+    "kpi_cards": {
+      "table": "wine",
+      "params": {
+        "y": [
+          1,
+          2,
+          3
+        ],
+        "agg": "avg"
+      },
+      "desc": "多指标 KPI 卡片组"
+    },
+    "run_chart": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "y": [
+          1
+        ]
+      },
+      "desc": "每日 PM2.5 运行图"
+    },
+    "xmr_chart": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "y": [
+          1
+        ]
+      },
+      "desc": "每日 PM2.5 XmR 控制图"
+    },
+    "echarts_candlestick": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "open": 4,
+        "close": 5,
+        "low": 2,
+        "high": 3
+      },
+      "desc": "每日 PM2.5 高低开收 K线"
+    },
+    "echarts_calendar": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "y": 1
+      },
+      "desc": "2010年Q1 每日 PM2.5 日历热力"
+    },
+    "milestone": {
+      "table": "beijing_pm25_2010q1",
+      "params": {
+        "x": 0,
+        "y": 1
+      },
+      "desc": "每日 PM2.5 里程碑(取前若干行)"
+    },
+    "echarts_map": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "value": 2
+      },
+      "desc": "中国地图：各省常住人口"
+    },
+    "echarts_map_bubble": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "lat": 3,
+        "lon": 4,
+        "value": 2
+      },
+      "desc": "地图气泡：省会经纬度 + 人口"
+    },
+    "echarts_map_heat": {
+      "table": "china_population_2020",
+      "params": {
+        "names": 0,
+        "lat": 3,
+        "lon": 4,
+        "value": 2
+      },
+      "desc": "插值热力：省会经纬度 + 人口"
+    },
+    "kpi_card": {
+      "table": "china_population_2020",
+      "params": {
+        "value": 2
+      },
+      "desc": "人口 KPI 卡片(演示)"
+    },
+    "gauge_mpl": {
+      "table": "china_population_2020",
+      "params": {
+        "value": 2,
+        "names": 1
+      },
+      "desc": "人口进度环"
+    },
+    "echarts_gauge": {
+      "table": "china_population_2020",
+      "params": {
+        "value": 2
+      },
+      "desc": "人口仪表盘(演示)"
+    },
+    "echarts_sankey": {
+      "table": "karate_club",
+      "params": {
+        "x": 0,
+        "y": 1
+      },
+      "desc": "Karate 俱乐部社交网络边表(源→目标)"
+    },
+    "echarts_graph": {
+      "table": "karate_club",
+      "params": {
+        "x": 0,
+        "y": 1
+      },
+      "desc": "Karate 俱乐部社交网络边表(源→目标)"
+    },
+    "echarts_chord": {
+      "table": "karate_club",
+      "params": {
+        "x": 0,
+        "y": 1
+      },
+      "desc": "Karate 俱乐部社交网络边表(源→目标)"
+    },
+    "venn": {
+      "table": "karate_club",
+      "params": {
+        "y": [
+          0,
+          1
+        ]
+      },
+      "desc": "源端成员集合 vs 目标端成员集合 维恩图"
+    },
+    "themeriver": {
+      "table": "themeriver_demo",
+      "params": {
+        "x": 0,
+        "y": 2,
+        "series": 1
+      },
+      "desc": "日期×指标 主题河流(PM2.5 长表)"
+    },
+    "roc_curve": {
+      "table": "roc_demo",
+      "params": {
+        "y": 0,
+        "value": 1
+      },
+      "desc": "Wine 是否 class1 标签 + 酒精归一化概率"
+    }
+  },
+  "total_chart_types": 111
+}

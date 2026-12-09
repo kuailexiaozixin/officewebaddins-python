@@ -1,0 +1,7 @@
+- name: Microsoft 365
+  tocHref: /office/
+  topicHref: /microsoft-365/index
+  items:
+  - name: Office Add-ins
+    tocHref: /office/dev/add-ins/
+    topicHref: /office/dev/add-ins/index

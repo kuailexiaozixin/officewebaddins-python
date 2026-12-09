@@ -1,0 +1,7 @@
+# Pi for Excel — OfficeWebAddIns-Python 统一架构依赖
+# 装得上 / 跑得起来 的最小集合。build_exe 还需 pyinstaller（见下）。
+python-fasthtml==0.14.12
+uvicorn
+cryptography
+requests
+pyinstaller

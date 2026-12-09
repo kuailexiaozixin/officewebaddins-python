@@ -1,0 +1,6 @@
+# Pi4Word — OfficeWebAddIns-Python 统一架构依赖
+python-fasthtml==0.14.12
+uvicorn
+cryptography
+requests
+pyinstaller

@@ -1,0 +1,1 @@
+function e(e){return e.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/\"/g,`&quot;`).replace(/'/g,`&#39;`)}function t(t){return e(t).replace(/`/g,`&#96;`)}function n(e,t,n){if(n.trim().length<12)throw Error(`setSafeInnerHTML requires a concrete safety reason`);e.innerHTML=t}export{e as n,n as r,t};
