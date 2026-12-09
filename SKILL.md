@@ -49,11 +49,20 @@ agent_created: true
 
 > 两处官方页面未随包落地（商店认证策略、清单版本升级说明），如涉及按需自行处理；`includes/` `excludes/` 为文档嵌入片段，不单独读、参与检索。每步末尾的「**官方支撑**」给出该步的官方权威依据，**先读再动手**。
 
-**上游快照同步（维护技能本身，与 S1–S9 开发流程无关）**：随包落地的官方/开源快照与案例已接入台账式同步，与 `VBA/xlwings`、`fastapi`、`fasthtml-desktop` 同范式，并扩展了「本地改造目录」与「一键脚本生成」。
+**首次加载强制首步（不可跳过）**：本技能仓库为保持轻量，`examples/` 下 4 个案例（Pi4Word、PiForExcel、Word-Add-in-MarkdownConversion、hermes-for-excel）在仓库里**只有 README 占位**，完整可运行版本打包在 `assets/bundles/*.tar.gz`。**任何任务开始前，先运行一次**：
 
-- `manifest.json` 是唯一台账，分三段：
+```bash
+python scripts/sync_upstream.py --bootstrap
+```
+
+它做两件事、不联网、不覆盖已有内容：① `--provision` 从供给包解包补全占位目录（校验 sha256 与文件数，原子替换，已完整则跳过）；② 生成 4 个案例的 `启动.bat`/`卸载.bat`。若只检测不写盘用 `--bootstrap --check`（有待补全时退出码 1）。补全后双击案例根目录的 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员运行一次以信任自签证书；私钥由 `src/cert_manager.py::ensure_certs()` 现场生成，不随仓库分发）。
+
+**上游快照同步（维护技能本身，与 S1–S9 开发流程无关）**：随包落地的官方/开源快照与案例已接入台账式同步，与 `VBA/xlwings`、`fastapi`、`fasthtml-desktop` 同范式，并扩展了「本地改造目录」「供给包补全」与「一键脚本生成」。
+
+- `manifest.json` 是唯一台账，分四段：
   - `sources`（git 源，6 路）：`repo/ref/subpath/pinned_sha/local_dir/last_synced`。`office-add-in-samples`（基线 `b4dbd9d4`，上游 HEAD 已前进）、`office-js-docs-pr`、`office-js-docs-reference`、`office-agents`（`hewliyang/office-agents`）、`hermes-office`（`tonbistudio/hermes-office`）、`word-markdown-conversion`（`OfficeDev/Word-Add-in-MarkdownConversion@master`，38 个上游原文逐字节匹配）。有本地改造的目录用 `preserve` 列出要保留的文件（如 Word 案例的 `src/`、`certs/`、`manifest.xml`、一键脚本），整体替换时不删除、不参与 blob 校验。
   - `managed`（3 路，无干净 git 上游）：`pi4word`、`piforexcel`（本技能 `assets/` 模板自建骨架）、`hermes-for-excel`（Anthropic 独立构建，仅设计参考他仓）。用 `integrity`（关键文件 SHA256 基线）校验是否被改动，不联网替换。
+  - `bundles`（供给包，4 个案例）：`assets/bundles/<id>.tar.gz` 是案例完整可运行快照（排除私钥/证书/构建产物），`--provision` 校验 sha256 + 文件数后解包补全 `examples/` 占位目录。由 `scripts/build_bundles.py` 生成/更新。
   - `launchers`（一键脚本规格，4 个案例）：声明每目录 `kind`（python/node）、`app`、`entry`、`port` 与逐字注释参数，`--launchers` 从 `scripts/launcher_templates/*.tpl` 渲染生成。
 - `scripts/sync_upstream.py --check` 一次检测全部：git 源 HEAD 漂移 + managed 完整性 + 一键脚本新鲜度（有漂移退出码 1，不写盘）。git 同步直接运行则下载固定 SHA 的 tarball、按 tree blob 校验后原子替换 `local_dir`，并原子更新 manifest、追加 `SYNCLOG.md`。`--force <id>` 强制重拉，`--only <id>` 限单路，`--tarball <id>=<path>` 用本地归档。
 - **一键脚本**：`python scripts/sync_upstream.py --launchers` 生成/重建 4 个案例的 `启动.bat`/`卸载.bat`（python 型：exe 优先→venv→python；node 型：npm 起 bridge + sideload）。`--launchers --check` 只校验；`--launcher-only <id>` 限单案例。上游替换覆盖了脚本时，重跑 `--launchers` 即可恢复。hermes 原有的土耳其语 `install/` 脚本保留不动，中文一键脚本是新增入口。

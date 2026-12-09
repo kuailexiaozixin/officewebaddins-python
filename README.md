@@ -19,14 +19,16 @@
 ```
 OfficeWebAddIns-Python/
 ├── SKILL.md               # 技能主定义（S0 规划 → S9 打包，含门禁）
-├── manifest.json          # 统一台账（sources git 源 + managed 本地目录 + launchers 一键脚本规格）
+├── manifest.json          # 统一台账（sources + managed + bundles 供给包 + launchers）
 ├── SYNCLOG.md             # 上游同步日志
 ├── docs/                  # 审计与排障文档（troubleshooting 等）
 ├── references/            # 逐环节方法论（00-15 篇）
 ├── scripts/               # 可复用自动化工具（构建/校验/COM验证/打包/上游同步）
-│   ├── sync_upstream.py   # 统一同步器（--check/--force/--only/--tarball/--launchers）
-│   └── launcher_templates/  # 一键启动·卸载脚本模板（python/node 两套 *.tpl）
+│   ├── sync_upstream.py   # 统一同步器（--check/--force/--only/--tarball/--launchers/--provision/--bootstrap）
+│   ├── launcher_templates/  # 一键启动·卸载脚本模板（python/node 两套 *.tpl）
+│   └── build_bundles.py   # 供给包构建器（生成 assets/bundles/*.tar.gz）
 ├── assets/                # 模板代码片段、示例清单、启动/卸载脚本
+│   └── bundles/           # 4 个案例的完整可运行供给包（*.tar.gz，首次加载自动解包）
 ├── examples/              # 原创实践项目
 │   └── viz-excel/         # 原创示例：类 Power BI 的 Excel 可视化加载项
 ├── fasthtml-support/      # 原创支撑技能：FastHTML 桌面应用开发（fasthtml-desktop）
@@ -53,11 +55,12 @@ OfficeWebAddIns-Python/
 
 ## 上游同步（维护者）
 
-`manifest.json` 是统一台账，分三段：`sources`（6 路 git 源，含 pinned SHA 与 `preserve` 本地保留文件）、`managed`（3 路本地改造/自研目录，用 SHA256 基线做完整性校验、不联网替换）、`launchers`（4 个案例的一键脚本生成规格）。
+`manifest.json` 是统一台账，分四段：`sources`（6 路 git 源，含 pinned SHA 与 `preserve` 本地保留文件）、`managed`（3 路本地改造/自研目录，用 SHA256 基线做完整性校验、不联网替换）、`bundles`（4 个案例供给包，校验 sha256 + 文件数后解包补全占位目录）、`launchers`（4 个案例的一键脚本生成规格）。
 
 - `python scripts/sync_upstream.py --check`：一次检测 git 源漂移 + managed 完整性 + 一键脚本新鲜度，有漂移退出码 1、不写盘。
 - `python scripts/sync_upstream.py`：下载固定 SHA 的 tarball、按 tree blob 校验后原子替换本地目录，`preserve` 文件保留，并更新 manifest、追加 `SYNCLOG.md`。`--force <id>` / `--only <id>` / `--tarball <id>=<path>` 可细化。
-- `python scripts/sync_upstream.py --launchers`：从 `scripts/launcher_templates/*.tpl` 生成/重建 4 个案例的 `启动.bat`/`卸载.bat`；`--launchers --check` 只校验，`--launcher-only <id>` 限单案例。
+- **首次加载强制首步**：`python scripts/sync_upstream.py --bootstrap` —— 从 `assets/bundles/*.tar.gz` 解包补全 `examples/` 下的 README 占位目录，并生成 4 个案例的一键脚本；不联网、不覆盖已完整目录。补全后双击案例根目录 `启动.bat` 即完成安装（首次需管理员信任自签证书，私钥现场生成不入库）。
+- `python scripts/sync_upstream.py --provision`：只做供给包补全；`--launchers`：从 `scripts/launcher_templates/*.tpl` 生成/重建一键脚本；对应加 `--check` 只校验。
 
 自研文件（`SKILL.md`、`README.md`、`assets/`、`docs/`、`references/`、`scripts/`、`examples/ReadMe.md`、`fasthtml-support/`）不会被替换。
 

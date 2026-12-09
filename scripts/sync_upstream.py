@@ -463,9 +463,43 @@ def main() -> int:
     parser.add_argument("--tarball", action="append", default=[], metavar="ID=PATH")
     parser.add_argument("--launchers", action="store_true", help="从模板生成/校验一键启动·卸载脚本")
     parser.add_argument("--launcher-only", nargs="+", metavar="ID", help="只生成/校验指定 launcher")
+    parser.add_argument("--provision", action="store_true", help="从供给包补全 examples 占位目录")
+    parser.add_argument("--bootstrap", action="store_true", help="首次加载自动执行：补全占位目录 + 生成一键脚本")
     args = parser.parse_args()
 
     cfg = load_manifest()
+
+    # ---- 首次加载一条龙：补全占位目录 + 生成一键脚本（不联网、不替换已完整目录）----
+    if args.bootstrap:
+        if args.force or args.tarball or args.only or args.launchers or args.launcher_only or args.provision:
+            raise SyncError("--bootstrap 不能与 --force / --tarball / --only / --launchers / --provision 同用")
+        print("=== bootstrap：补全 examples 占位目录 ===")
+        n_prov = run_provision(cfg, check_only=args.check)
+        print("=== bootstrap：生成一键启动·卸载脚本 ===")
+        n_launch = run_launchers(cfg, check_only=args.check)
+        if args.check:
+            total = n_prov + n_launch
+            if total:
+                print(f"[结论] 待补全 {n_prov} 个目录、待生成/刷新 {n_launch} 个脚本；运行 `python scripts/sync_upstream.py --bootstrap`。")
+                return 1
+            print("[结论] 案例已完整、一键脚本为最新，无需 bootstrap。")
+        else:
+            print(f"[结论] bootstrap 完成：补全 {n_prov} 个目录，处理 {n_launch} 个脚本。")
+        return 0
+
+    # ---- 供给包补全模式：与 git 同步互斥的独立动作 ----
+    if args.provision:
+        if args.force or args.tarball or args.only:
+            raise SyncError("--provision 不能与 --force / --tarball / --only 同用")
+        touched = run_provision(cfg, check_only=args.check)
+        if args.check:
+            if touched:
+                print(f"[结论] {touched} 个占位目录待补全；运行 `python scripts/sync_upstream.py --provision`。")
+                return 1
+            print("[结论] 全部案例已完整。")
+        else:
+            print(f"[结论] provision 完成，补全 {touched} 个目录。")
+        return 0
 
     # ---- 一键脚本模式：与 git 同步互斥的独立动作 ----
     if args.launchers or args.launcher_only:
@@ -573,6 +607,10 @@ def main() -> int:
         # ---- managed 目录完整性（不联网）----
         if not args.only or managed_selected(cfg, args.only):
             drift.extend(check_managed(cfg))
+        # ---- examples 占位目录供给状态（不联网）----
+        prov_drift = run_provision(cfg, check_only=True)
+        if prov_drift:
+            drift.append(f"供给包({prov_drift})")
         # ---- 一键脚本新鲜度校验（不写盘）----
         laundry_drift = run_launchers(cfg, check_only=True, ids=set(args.only) if args.only else None)
         if laundry_drift:
@@ -592,6 +630,77 @@ def managed_selected(cfg: dict, only: list[str]) -> bool:
     """--only 里是否含 managed id（决定是否跑 integrity 校验）。"""
     wanted = set(only)
     return any(m["id"] in wanted for m in cfg.get("managed", []))
+
+
+def run_provision(cfg: dict, check_only: bool, ids: set[str] | None = None) -> int:
+    """从 assets/bundles 解包补全 examples 占位目录（首次加载技能时调用）。
+
+    判定：target 为 MISSING / PLACEHOLDER 才补全；已 OK 的目录不覆盖（保护用户改动）。
+    校验：bundle 的 sha256 与清单文件数；解包到 stage 后再原子替换。
+    返回：本次补全（或 check 模式下待补全）的目录数。
+    """
+    items = cfg.get("bundles", {}).get("items", [])
+    if ids is not None:
+        items = [it for it in items if it["id"] in ids]
+    if not items:
+        return 0
+    touched = 0
+    log_lines: list[str] = []
+    for item in items:
+        sid = item["id"]
+        target = (SKILL_ROOT / item["target"]).resolve()
+        root = SKILL_ROOT.resolve()
+        if target == root or not str(target).startswith(str(root) + os.sep):
+            raise SyncError(f"bundle target 越界：{item['target']}")
+        state = local_state(target)
+        archive = SKILL_ROOT / item["archive"]
+        label = f"{sid:26}"
+        if state == "OK":
+            print(f"[PROV OK      ] {label} 已完整（{item['target']}），跳过")
+            continue
+        if not archive.is_file():
+            print(f"[PROV NOARCH  ] {label} 缺供给包 {item['archive']}")
+            touched += 1
+            continue
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        if digest != item["sha256"]:
+            print(f"[PROV BADSHA  ] {label} 供给包 sha256 不符，拒绝解包")
+            touched += 1
+            continue
+        if check_only:
+            print(f"[PROV PENDING ] {label} state={state}（{item['target']}，待补全）")
+            touched += 1
+            continue
+        stage_root = STATE / "stage"
+        stage_root.mkdir(parents=True, exist_ok=True)
+        stage = stage_root / f"prov-{sid}-{int(time.time() * 1000)}"
+        try:
+            with tarfile.open(archive, "r:gz") as tf:
+                for member in tf.getmembers():
+                    dst = (stage / member.name).resolve()
+                    if not str(dst).startswith(str(stage.resolve()) + os.sep):
+                        raise SyncError(f"bundle 成员越界：{member.name}")
+                try:
+                    tf.extractall(stage, filter="data")  # Python 3.12+
+                except TypeError:
+                    tf.extractall(stage)  # 旧版 Python 无 filter 参数
+            extracted = [p for p in stage.rglob("*") if p.is_file()]
+            if len(extracted) < item["files"]:
+                raise SyncError(f"{sid} 解包文件数不足：{len(extracted)} < {item['files']}")
+            backup = replace_dir(stage, target, sid)
+            # 一键脚本随包已含；若个别缺失，随后 --launchers 会补齐
+            log_lines.append(
+                f"- {date.today().isoformat()} `provision:{sid}`: state={state} → 补全 "
+                f"{len(extracted)} 文件到 {item['target']}（备份 {backup}）"
+            )
+            print(f"[PROV DONE    ] {label} 补全 {len(extracted)} 文件，备份 {backup}")
+            touched += 1
+        finally:
+            if stage.exists():
+                shutil.rmtree(stage, ignore_errors=True)
+    if log_lines:
+        append_log(log_lines)
+    return touched
 
 
 if __name__ == "__main__":

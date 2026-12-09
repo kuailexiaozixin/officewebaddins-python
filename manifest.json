@@ -202,5 +202,46 @@
         "kill_stale": ""
       }
     ]
+  },
+  "bundles": {
+    "_comment": "examples 案例供给包。仓库内 examples/ 仅 README 占位；首次加载技能由 sync_upstream.py --provision 按本表解包补全占位目录，--launchers 生成一键脚本。私钥与证书不入库，首次运行由 cert_manager.ensure_certs() 现场生成。",
+    "items": [
+      {
+        "id": "hermes-for-excel",
+        "target": "examples/hermes-for-excel",
+        "archive": "assets/bundles/hermes-for-excel.tar.gz",
+        "sha256": "07258aa649cd6d611c2bc14c7670d96d09efed4e5e0ef77c2292fbdf50751de9",
+        "files": 42,
+        "bytes": 58226,
+        "built": "2026-12-09"
+      },
+      {
+        "id": "pi4word",
+        "target": "examples/Pi4Word",
+        "archive": "assets/bundles/pi4word.tar.gz",
+        "sha256": "73849b75904b7ab6859d6d9819812d063c050b86ec93641e03c5a7b867236af2",
+        "files": 83,
+        "bytes": 2168122,
+        "built": "2026-12-09"
+      },
+      {
+        "id": "piforexcel",
+        "target": "examples/PiForExcel",
+        "archive": "assets/bundles/piforexcel.tar.gz",
+        "sha256": "0b626c1484c3cee988f5fdae88d5ec9c0a4a1e832b5082d12c38d88d61c51a64",
+        "files": 100,
+        "bytes": 1527072,
+        "built": "2026-12-09"
+      },
+      {
+        "id": "word-markdown-conversion",
+        "target": "examples/Word-Add-in-MarkdownConversion",
+        "archive": "assets/bundles/word-markdown-conversion.tar.gz",
+        "sha256": "b04a75bb81eefe0792674bf8460b134cdc2b74d7f7011f685b0849de94d8a75b",
+        "files": 46,
+        "bytes": 135576,
+        "built": "2026-12-09"
+      }
+    ]
   }
 }
