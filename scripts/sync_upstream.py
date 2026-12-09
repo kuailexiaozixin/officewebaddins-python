@@ -441,16 +441,20 @@ def launcher_params(item: dict) -> dict:
     return params
 
 
-def run_launchers(cfg: dict, check_only: bool, ids: set[str] | None = None) -> int:
-    """生成/校验一键脚本。返回漂移项数。"""
+def run_launchers(cfg: dict, check_only: bool, ids: set[str] | None = None, strict: bool = True) -> int:
+    """生成/校验一键脚本。返回漂移项数。
+
+    strict=True：ids 里有未知 id 时报错（显式 --launcher-only 场景）。
+    strict=False：未知 id 静默忽略（从 --only <git源> 传入、该源无 launcher 时）。
+    """
     items = cfg.get("launchers", {}).get("items", [])
     if ids:
         items = [i for i in items if i["id"] in ids]
         unknown = ids - {i["id"] for i in items}
-        if unknown:
+        if unknown and strict:
             raise SyncError(f"--launchers 含未知 id：{sorted(unknown)}")
     if not items:
-        raise SyncError("launchers 配置为空")
+        return 0  # 过滤后无对应 launcher（如 --only 指向纯 git 源），非错误
     drift = 0
     for item in items:
         d = (SKILL_ROOT / item["dir"]).resolve()
@@ -670,10 +674,10 @@ def main() -> int:
                 drift.append(f"供给包({prov_drift})")
         # ---- 一键脚本 ----
         if args.ensure:
-            n_launch = run_launchers(cfg, check_only=args.check, ids=set(args.only) if args.only else None)
+            n_launch = run_launchers(cfg, check_only=args.check, ids=set(args.only) if args.only else None, strict=False)
             print(f"[ensure] 一键脚本 {n_launch} 个" + ("（检测）" if args.check else "（已生成）"))
         else:
-            laundry_drift = run_launchers(cfg, check_only=True, ids=set(args.only) if args.only else None)
+            laundry_drift = run_launchers(cfg, check_only=True, ids=set(args.only) if args.only else None, strict=False)
             if laundry_drift:
                 drift.append(f"一键脚本({laundry_drift})")
 

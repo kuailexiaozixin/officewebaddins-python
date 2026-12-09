@@ -1,18 +1,11 @@
-# PiForExcel（开源引用，非本仓库内容）
+# PiForExcel（占位，完整内容由 --ensure 补全）
 
-本目录为**开源引用占位**。完整内容来自 GitHub 开源仓库，版权归原作者所有，**不随本仓库分发**。
+本目录为**占位**。完整可运行内容打包在 `assets/bundles/piforexcel.tar.gz`，**不随本仓库分发**。
 
-## 来源仓库
+## 自动补全
 
-- 仓库：<https://github.com/tmustier/pi-for-excel>
-- 协议：请参阅原仓库 LICENSE
+安装技能后运行 `python scripts/sync_upstream.py --ensure`，会从供给包解包补全本目录（含一键启动/卸载脚本），双击 `启动.bat` 即可安装。
 
-## 说明
+## 来源
 
-`PiForExcel` 是一个在 Excel 中运行 Python 的加载项示例，本技能将其作为**参考示例**在 `SKILL.md` 中引用。如需使用，请自行克隆上述仓库并按其文档构建：
-
-```bash
-git clone https://github.com/tmustier/pi-for-excel.git
-```
-
-本仓库不包含该示例的任何源文件（含已剔除的 OAuth 登录 bundle `provider-login-*.js` 等）。
+基于 `tmustier/pi-for-excel` 前端 + 本技能 Python 运行链改造（MIT）。该上游仓库仍在更新（最近 11/27），但本案例为本地改造混合体，由 bundle 供给、不做上游 git 追踪。

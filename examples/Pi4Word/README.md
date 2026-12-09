@@ -1,18 +1,11 @@
-# Pi4Word（开源引用，非本仓库内容）
+# Pi4Word（占位，完整内容由 --ensure 补全）
 
-本目录为**开源引用占位**。完整内容来自 GitHub 开源仓库，版权归原作者所有，**不随本仓库分发**。
+本目录为**占位**。完整可运行内容打包在 `assets/bundles/pi4word.tar.gz`，**不随本仓库分发**。
 
-## 来源仓库
+## 自动补全
 
-- 仓库：<https://github.com/tmustier/pi-for-word>
-- 协议：请参阅原仓库 LICENSE
+安装技能后运行 `python scripts/sync_upstream.py --ensure`，会从供给包解包补全本目录（含一键启动/卸载脚本），双击 `启动.bat` 即可安装。
 
-## 说明
+## 来源
 
-`Pi4Word` 是一个在 Word 中运行 Python 的加载项示例，本技能将其作为**参考示例**在 `SKILL.md` 中引用。如需使用，请自行克隆上述仓库并按其文档构建：
-
-```bash
-git clone https://github.com/tmustier/pi-for-word.git
-```
-
-本仓库不包含该示例的任何源文件。
+基于 `tmustier/pi-for-word` 前端 + 本技能 Python 运行链改造（MIT）。

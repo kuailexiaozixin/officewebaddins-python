@@ -29,8 +29,7 @@ OfficeWebAddIns-Python/
 │   └── build_bundles.py   # 供给包构建器（生成 assets/bundles/*.tar.gz）
 ├── assets/                # 模板代码片段、示例清单、启动/卸载脚本
 │   └── bundles/           # 4 个案例的完整可运行供给包（*.tar.gz，首次加载自动解包）
-├── examples/              # 原创实践项目
-│   └── viz-excel/         # 原创示例：类 Power BI 的 Excel 可视化加载项
+├── examples/              # 案例库：仅 ReadMe.md + 各案例占位 README（完整内容由 --ensure 补全）
 ├── fasthtml-support/      # 原创支撑技能：FastHTML 桌面应用开发（fasthtml-desktop）
 ├── Office-Add-in-samples/           # 开源引用占位（微软官方示例仓库）
 ├── office-js-docs-pr-main/          # 开源引用占位（微软官方文档源仓库）
@@ -43,13 +42,14 @@ OfficeWebAddIns-Python/
 
 | 目录 | 来源仓库 | 性质 |
 |------|---------|------|
-| `examples/PiForExcel/` | <https://github.com/tmustier/pi-for-excel> | 开源示例 |
+| `examples/PiForExcel/` | <https://github.com/tmustier/pi-for-excel> | 开源示例（本地改造，bundle 供给；与该上游非同一项目内容） |
 | `examples/Pi4Word/` | <https://github.com/tmustier/pi-for-word> | 开源示例 |
 | `Office-Add-in-samples/` | <https://github.com/OfficeDev/Office-Add-in-samples> | 微软官方示例仓库 |
 | `office-js-docs-pr-main/` | <https://github.com/OfficeDev/office-js-docs-pr> | 微软官方文档源 |
 | `office-js-docs-reference-main/` | <https://github.com/OfficeDev/office-js-docs-reference> | 微软官方 API 参考 |
 | `examples/Word-Add-in-MarkdownConversion/` | <https://github.com/OfficeDev/Word-Add-in-MarkdownConversion> | 微软官方示例（已归档） |
 | `examples/hermes-for-excel/` | 设计参考 <https://github.com/lEWFkRAD/hermes-excel-sidecar> | Anthropic 独立构建，非仓库快照 |
+| `examples/viz-excel/` | <https://github.com/kuailexiaozixin/viz-excel> | 本技能原创旗舰案例，git 源同步（本地 522 文件逐字节一致） |
 
 > `SKILL.md` 中引用的 `Office-Add-in-samples/Samples/...`、`office-js-docs-pr-main/docs/...`、`office-js-docs-reference-main/docs-ref-autogen/...` 等路径，均对应上述开源仓库的完整内容；若你的 Agent 需要这些本地资料，请自行 `git clone` 对应仓库，或按链接在线查阅。
 
@@ -61,9 +61,9 @@ OfficeWebAddIns-Python/
 python scripts/sync_upstream.py --ensure
 ```
 
-`--ensure` 与 xlwings/fastapi/fasthtml-desktop 同范式，一次自动完成三件事、全程幂等（已同步/已完整/脚本最新均跳过）：① 按 `manifest.json` 的 5 路 `sources` 检测上游 HEAD，漂移则下载固定 SHA tarball、逐文件 blob 校验后原子替换（兼容 Windows 超长路径）；② 4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全；③ 生成 4 个案例的 `启动.bat`/`卸载.bat`。**无平台级安装钩子**——靠 SKILL.md 正文第 0 节作为强制首步，加载技能的 Agent 读到即执行。只检测用 `--ensure --check`（有待处理项退出码 1）。补全后双击案例根目录 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员信任自签证书，私钥现场生成不入库）。
+`--ensure` 与 xlwings/fastapi/fasthtml-desktop 同范式，一次自动完成三件事、全程幂等（已同步/已完整/脚本最新均跳过）：① 按 `manifest.json` 的 6 路 `sources` 检测上游 HEAD，漂移则下载固定 SHA tarball、逐文件 blob 校验后原子替换（兼容 Windows 超长路径）；② 4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全，`viz-excel` 由 git 源 `kuailexiaozixin/viz-excel` 同步补全；③ 生成 4 个案例的 `启动.bat`/`卸载.bat`。**无平台级安装钩子**——靠 SKILL.md 正文第 0 节作为强制首步，加载技能的 Agent 读到即执行。只检测用 `--ensure --check`（有待处理项退出码 1）。补全后双击案例根目录 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员信任自签证书，私钥现场生成不入库）。
 
-`manifest.json` 是统一台账，分四段：`sources`（5 路 git 源，含 pinned SHA；Word 案例已移除，统一由 bundle 供给完整运行链）、`managed`（3 路本地改造/自研目录，SHA256 基线校验、不联网替换）、`bundles`（4 个案例供给包）、`launchers`（4 个案例的一键脚本生成规格）。
+`manifest.json` 是统一台账，分四段：`sources`（6 路 git 源，含 pinned SHA；新增 `kuailexiaozixin/viz-excel`，Word 案例已移除、统一由 bundle 供给）、`managed`（3 路本地改造/自研目录，SHA256 基线校验、不联网替换）、`bundles`（4 个案例供给包）、`launchers`（4 个案例的一键脚本生成规格）。
 
 其它子命令：`--check`（全量检测，不写盘）、`--force <id>` / `--only <id>` / `--tarball <id>=<path>`（细化 git 同步）、`--provision`（仅补全）、`--launchers` / `--launcher-only <id>`（仅脚本）、`--bootstrap`（兼容旧名，= 补全 + 脚本、不含 git 同步）。每次实际替换都会原子更新 manifest 并追加 `SYNCLOG.md`。
 

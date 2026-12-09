@@ -61,7 +61,7 @@ python scripts/sync_upstream.py --ensure
 
 `--ensure` 是**唯一入口**，与 `VBA/xlwings`、`fastapi`、`fasthtml-desktop` 的 `--ensure` 同范式，一次自动完成三件事、全程幂等（已同步/已完整/脚本最新均跳过）：
 
-1. **同步上游**：按 `manifest.json` 的 5 路 `sources` 检测 HEAD，漂移则下载固定 SHA 的 tarball、逐文件 blob 校验后原子替换（老快照路径可能超 Windows MAX_PATH，脚本已用长路径读写兼容）；
+1. **同步上游**：按 `manifest.json` 的 6 路 `sources` 检测 HEAD，漂移则下载固定 SHA 的 tarball、逐文件 blob 校验后原子替换（老快照路径可能超 Windows MAX_PATH，脚本已用长路径读写兼容）；
 2. **补全案例**：4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全（校验 sha256 + 文件数，已完整则跳过）；
 3. **一键脚本**：生成 4 个案例的 `启动.bat`/`卸载.bat`（python 型首次运行自动建 venv + 装依赖）。
 
@@ -69,7 +69,7 @@ python scripts/sync_upstream.py --ensure
 
 **台账与工具（与 S1–S9 开发流程无关，仅维护技能本身）**：`manifest.json` 是唯一台账，分四段：
 
-- `sources`（git 源，5 路）：`repo/ref/subpath/pinned_sha/local_dir/last_synced`。`office-add-in-samples`（基线 `b4dbd9d4`，上游 HEAD 已前进）、`office-js-docs-pr`、`office-js-docs-reference`、`office-agents`（`hewliyang/office-agents`）、`hermes-office`（`tonbistudio/hermes-office`）。Word 案例已从 git 源移除——它同时是 bundle 供给目标，若两边都管会冲突；现统一由 bundle 供给完整运行链。
+- `sources`（git 源，6 路）：`repo/ref/subpath/pinned_sha/local_dir/last_synced`。`office-add-in-samples`（基线 `b4dbd9d4`，上游 HEAD 已前进）、`office-js-docs-pr`、`office-js-docs-reference`、`office-agents`（`hewliyang/office-agents`）、`hermes-office`（`tonbistudio/hermes-office`）、`viz-excel`（`kuailexiaozixin/viz-excel@main`，HEAD `2da22c0`，本地 522 个同名文件逐字节一致，`preserve` 保留本地调试脚本）。Word 案例已从 git 源移除——它同时是 bundle 供给目标，若两边都管会冲突；现统一由 bundle 供给完整运行链。`tmustier/pi-for-excel` 与 `kuailexiaozixin/viz-excel` 实测为两个不同项目（1029 vs 545 文件，仅 5 个同名且内容全不同），故 PiForExcel 仍由 bundle 供给、不追踪该上游。
 - `managed`（3 路，无干净 git 上游）：`pi4word`、`piforexcel`（本技能 `assets/` 模板自建骨架）、`hermes-for-excel`（Anthropic 独立构建，仅设计参考他仓）。用 `integrity`（关键文件 SHA256 基线）校验是否被改动，不联网替换。
 - `bundles`（供给包，4 个案例）：`assets/bundles/<id>.tar.gz` 是案例完整可运行快照（排除私钥/证书/构建产物），由 `scripts/build_bundles.py` 生成/更新。
 - `launchers`（一键脚本规格，4 个案例）：声明每目录 `kind`（python/node）、`app`、`entry`、`port` 与逐字注释参数，从 `scripts/launcher_templates/*.tpl` 渲染生成。

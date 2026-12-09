@@ -50,6 +50,23 @@
       "pinned_sha": "85cecd19299a617ff17826b3c1d39167ed182a75",
       "last_synced": "2026-12-09",
       "note": "README 与 excel/README.md 校验与 HEAD 一致；上游已归档/低频更新。"
+    },
+    {
+      "id": "viz-excel",
+      "local_dir": "examples/viz-excel",
+      "repo": "kuailexiaozixin/viz-excel",
+      "ref": "main",
+      "subpath": "",
+      "pinned_sha": "2da22c084958c5643553ba2cfdc73bbe1e0d9a85",
+      "last_synced": "2026-12-09",
+      "preserve": [
+        "scripts/*",
+        "启动.bat",
+        "卸载.bat",
+        "certs/*",
+        "data/*"
+      ],
+      "note": "2026-12-09 纳入。经逐文件比对，本地与独立仓库 522 个同名文件全部逐字节一致（src/webroot/manifest/requirements/build_exe.py 等核心运行链），差异仅为：本地多 64 个 scripts/ 下一次性调试脚本（dbg_*/diag*/check_*/gen_live_test_p2x 等），独立仓库多 23 个 data/ 示例数据与仓库元文件（README/LICENSE/CHANGELOG 等）。preserve 保留本地调试脚本与运行链，同步从上游补入 data/。HEAD=2da22c0（09/01 initial open-source release）。"
     }
   ],
   "_comment_word_case": "Word-Add-in-MarkdownConversion 曾作为 git 源（OfficeDev/...@master，preserve 保留运行链），但它同时是 bundles 供给目标，git 同步会先把目录补成上游纯前端 38 文件、令 provision 误判为已完整而跳过，导致运行链缺失。2026-12-09 移除该 git 源，Word 案例统一由 assets/bundles 供给（含完整 47 文件运行链），其上游来源仍记录在 examples/ReadMe.md 与 THIRD_PARTY_NOTICES.md。",
