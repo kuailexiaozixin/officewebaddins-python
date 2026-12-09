@@ -399,6 +399,12 @@ def launcher_targets(item: dict) -> list[tuple[str, str]]:
     if kind == "node":
         return [("node-start.bat.tpl", "启动.bat"),
                 ("node-uninstall.bat.tpl", "卸载.bat")]
+    if kind == "pnpm":
+        return [("pnpm-start.bat.tpl", "启动.bat"),
+                ("pnpm-uninstall.bat.tpl", "卸载.bat")]
+    if kind == "hermes-office":
+        return [("hermes-office-start.bat.tpl", "启动.bat"),
+                ("hermes-office-uninstall.bat.tpl", "卸载.bat")]
     raise SyncError(f"未知 launcher kind：{kind}（{item.get('id')}）")
 
 
@@ -412,6 +418,14 @@ def launcher_params(item: dict) -> dict:
         "EXTRA_ENV": item.get("extra_env", ""),
         "KILL_STALE": item.get("kill_stale", ""),
         "PORT": item.get("port", ""),
+        # pnpm monorepo 型参数
+        "START_SCRIPT": item.get("start_script", "start"),
+        "STOP_SCRIPT": item.get("stop_script", "stop"),
+        "ROOT_MARKER": item.get("root_marker", "node_modules"),
+        # hermes-office 型参数：Caddy 后端 + npm 前端 + 外部 Hermes 网关
+        "APP_DIR": item.get("app_dir", "excel"),
+        "BACKEND_PORT": item.get("backend_port", 8643),
+        "HERMES_PORT": item.get("hermes_port", 8642),
         # 默认 fallback：不开 auto_venv 时用系统 python（保持旧行为）
         "AUTO_VENV": "    set \"PY=python\"\n",
     }

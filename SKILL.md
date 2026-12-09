@@ -63,7 +63,7 @@ python scripts/sync_upstream.py --ensure
 
 1. **同步上游**：按 `manifest.json` 的 6 路 `sources` 检测 HEAD，漂移则下载固定 SHA 的 tarball、逐文件 blob 校验后原子替换（老快照路径可能超 Windows MAX_PATH，脚本已用长路径读写兼容）；
 2. **补全案例**：4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全（校验 sha256 + 文件数，已完整则跳过）；
-3. **一键脚本**：生成 4 个案例的 `启动.bat`/`卸载.bat`（python 型首次运行自动建 venv + 装依赖）。
+3. **一键脚本**：生成 6 个案例的 `启动.bat`/`卸载.bat`（python 型首次自动建 venv 装依赖；pnpm 型起 Vite 侧载；hermes-office 型先检测外部 Hermes 网关再起 Caddy + 加载项）。全部 7 个案例的 git 源 / bundle 目录均以 `preserve` 保护一键脚本，git 同步不会删除。
 
 > **触发约定**：本技能无平台级安装钩子——靠本正文第 0 节作为强制首步，加载技能的 Agent 读到即执行 `--ensure`。只检测不写盘用 `--ensure --check`（有待同步/补全时退出码 1）。补全后双击案例根目录的 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员运行一次以信任自签证书；私钥由 `src/cert_manager.py::ensure_certs()` 现场生成，不随仓库分发）。
 
@@ -72,7 +72,7 @@ python scripts/sync_upstream.py --ensure
 - `sources`（git 源，6 路）：`repo/ref/subpath/pinned_sha/local_dir/last_synced`。`office-add-in-samples`（基线 `b4dbd9d4`，上游 HEAD 已前进）、`office-js-docs-pr`、`office-js-docs-reference`、`office-agents`（`hewliyang/office-agents`）、`hermes-office`（`tonbistudio/hermes-office`）、`viz-excel`（`kuailexiaozixin/viz-excel@main`，HEAD `2da22c0`，本地 522 个同名文件逐字节一致，`preserve` 保留本地调试脚本）。Word 案例已从 git 源移除——它同时是 bundle 供给目标，若两边都管会冲突；现统一由 bundle 供给完整运行链。`tmustier/pi-for-excel` 与 `kuailexiaozixin/viz-excel` 实测为两个不同项目（1029 vs 545 文件，仅 5 个同名且内容全不同），故 PiForExcel 仍由 bundle 供给、不追踪该上游。
 - `managed`（3 路，无干净 git 上游）：`pi4word`、`piforexcel`（本技能 `assets/` 模板自建骨架）、`hermes-for-excel`（Anthropic 独立构建，仅设计参考他仓）。用 `integrity`（关键文件 SHA256 基线）校验是否被改动，不联网替换。
 - `bundles`（供给包，4 个案例）：`assets/bundles/<id>.tar.gz` 是案例完整可运行快照（排除私钥/证书/构建产物），由 `scripts/build_bundles.py` 生成/更新。
-- `launchers`（一键脚本规格，4 个案例）：声明每目录 `kind`（python/node）、`app`、`entry`、`port` 与逐字注释参数，从 `scripts/launcher_templates/*.tpl` 渲染生成。
+- `launchers`（一键脚本规格，6 个案例）：声明每目录 `kind`（python/node/pnpm/hermes-office）、`app`、`entry`、`port` 等参数，从 `scripts/launcher_templates/*.tpl` 渲染生成。`hermes-office` 强依赖外部 Hermes agent 网关（:8642），启动脚本先检测后端并提示配置，后端未就绪时可侧载但对话/自定义函数失败。
 
 其它子命令：`--check`（全量检测，不写盘）、`--force <id>`（强制重拉）、`--only <id>`（限单路）、`--tarball <id>=<path>`（本地归档）、`--provision`（仅补全）、`--launchers` / `--launcher-only <id>`（仅脚本）、`--bootstrap`（兼容旧名，= 补全 + 脚本，不含 git 同步）。脚本只写 `local_dir`、`manifest.json`、`SYNCLOG.md`、`.sync_upstream/`、launchers 声明的脚本路径；`SKILL.md`、`assets/`、`docs/`、`references/`、`scripts/`（模板除外）、`examples/ReadMe.md`、`fasthtml-support/` 永不随上游替换。上游结构/数量变化后，上面「官方知识已离线落地」的路径说明与 `examples/ReadMe.md` 的案例描述需人工复核。
 

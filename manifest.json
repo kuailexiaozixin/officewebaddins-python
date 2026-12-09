@@ -39,7 +39,11 @@
       "subpath": "",
       "pinned_sha": "95fb654491a9d394dc85ea2b8c93dee2ca4546b9",
       "last_synced": "2026-12-09",
-      "note": "README/AGENTS.md/TODO.md 校验与 HEAD 一致；技术栈非本技能 Python 范式，仅作架构对照。"
+      "note": "README/AGENTS.md/TODO.md 校验与 HEAD 一致；技术栈非本技能 Python 范式，仅作架构对照。 一键脚本由 launchers 生成、上游仓库不含，故 preserve 保护之（git 同步不删除）。",
+      "preserve": [
+        "启动.bat",
+        "卸载.bat"
+      ]
     },
     {
       "id": "hermes-office",
@@ -49,7 +53,11 @@
       "subpath": "",
       "pinned_sha": "85cecd19299a617ff17826b3c1d39167ed182a75",
       "last_synced": "2026-12-09",
-      "note": "README 与 excel/README.md 校验与 HEAD 一致；上游已归档/低频更新。"
+      "note": "README 与 excel/README.md 校验与 HEAD 一致；上游已归档/低频更新。 一键脚本由 launchers 生成、上游仓库不含，故 preserve 保护之（git 同步不删除）。",
+      "preserve": [
+        "启动.bat",
+        "卸载.bat"
+      ]
     },
     {
       "id": "viz-excel",
@@ -152,7 +160,7 @@
     }
   ],
   "launchers": {
-    "_comment": "一键启动/卸载脚本生成规格。sync_upstream.py --launchers 从 scripts/launcher_templates/ 渲染写入，--check 时按归一化行尾校验内容是否为模板最新产物。kind=python（exe 优先→venv→python，src/main.py）或 node（npm start 起 bridge + sideload）。字段：app/app 名、entry 入口、port（python 用于 kill stale、node 用于 bridge/端口清理）、extra_env、cert_note/admin_note/kill_stale（逐字插入的注释/语句）。",
+    "_comment": "一键启动/卸载脚本生成规格。sync_upstream.py --launchers 从 scripts/launcher_templates/ 渲染写入，--check 时按归一化行尾校验内容是否为模板最新产物。kind=python（exe 优先→venv→python，src/main.py）或 node（npm start 起 bridge + sideload）。字段：app/app 名、entry 入口、port（python 用于 kill stale、node 用于 bridge/端口清理）、extra_env、cert_note/admin_note/kill_stale（逐字插入的注释/语句）。 kind=hermes-office：Caddy 后端(:8643)+npm 前端(:3000)+外部 Hermes 网关(:8642)检测，适用于共享后端架构案例。",
     "items": [
       {
         "id": "pi4word",
@@ -204,6 +212,28 @@
         "cert_note": "",
         "admin_note": "",
         "kill_stale": ""
+      },
+      {
+        "id": "office-agents",
+        "dir": "examples/office-agents",
+        "kind": "pnpm",
+        "app": "OfficeAgents",
+        "port": 3000,
+        "start_script": "start:excel",
+        "stop_script": "stop:excel",
+        "root_marker": "node_modules",
+        "note": "pnpm monorepo；start:excel 经 office-addin-debugging 起 Vite :3000 并侧载 Excel；BYOK key 在加载项设置里自填。"
+      },
+      {
+        "id": "hermes-office",
+        "dir": "examples/hermes-office",
+        "kind": "hermes-office",
+        "app": "HermesOffice",
+        "port": 3000,
+        "app_dir": "excel",
+        "backend_port": 8643,
+        "hermes_port": 8642,
+        "note": "Caddy HTTPS 后端 :8643 + Excel 加载项 npm start :3000；强依赖外部 Hermes agent 网关（API Server :8642），启动脚本先检测后端并提示配置，后端未就绪时加载项可侧载但对话/自定义函数会失败。"
       }
     ]
   },
