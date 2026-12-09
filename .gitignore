@@ -30,3 +30,6 @@ build/
 # 系统
 .DS_Store
 Thumbs.db
+
+# 上游同步临时状态与备份
+.sync_upstream/

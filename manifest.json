@@ -1,0 +1,73 @@
+﻿{
+  "_comment": "OfficeWebAddIns-Python 技能上游快照台账。Office-Add-in-samples/、office-js-docs-pr-main/、office-js-docs-reference-main/、examples/office-agents/、examples/hermes-office/ 为上游原文目录（禁止手改），scripts/sync_upstream.py 依据本文件检测并整体替换；local_dir 固定不随版本变化，subpath 为空表示整仓库。SKILL.md、assets/、docs/、references/、scripts/、examples/ReadMe.md、fasthtml-support/ 为自研文件，绝不随上游替换。examples/Word-Add-in-MarkdownConversion/ 虽源自 OfficeDev 官方仓库，但已按本技能范式补齐运行链，属本地改造，不纳入台账。",
+  "sources": [
+    {
+      "id": "office-add-in-samples",
+      "local_dir": "Office-Add-in-samples",
+      "repo": "OfficeDev/Office-Add-in-samples",
+      "ref": "main",
+      "subpath": "",
+      "pinned_sha": "b4dbd9d471d8ea0ccc962d0d317a854cdd8f8a08",
+      "last_synced": "2026-12-07",
+      "note": "本地快照经 README 与多个 Samples 文件 blob 校验锁定到该 commit；上游 HEAD 已前进，--check 会报漂移。"
+    },
+    {
+      "id": "office-js-docs-pr",
+      "local_dir": "office-js-docs-pr-main",
+      "repo": "OfficeDev/office-js-docs-pr",
+      "ref": "main",
+      "subpath": "",
+      "pinned_sha": "75e9a7ef97da2c50ee54575fa4c8777f6f1c3d10",
+      "last_synced": "2026-12-09",
+      "note": "README 与 docs/concepts 抽样文件校验与 HEAD 一致。"
+    },
+    {
+      "id": "office-js-docs-reference",
+      "local_dir": "office-js-docs-reference-main",
+      "repo": "OfficeDev/office-js-docs-reference",
+      "ref": "main",
+      "subpath": "",
+      "pinned_sha": "e1fbd0864e214a5af5b94e096d2ab2477d6f8922",
+      "last_synced": "2026-12-09",
+      "note": "README 与 docs/docs-ref-autogen 抽样文件校验与 HEAD 一致。"
+    },
+    {
+      "id": "office-agents",
+      "local_dir": "examples/office-agents",
+      "repo": "hewliyang/office-agents",
+      "ref": "main",
+      "subpath": "",
+      "pinned_sha": "95fb654491a9d394dc85ea2b8c93dee2ca4546b9",
+      "last_synced": "2026-12-09",
+      "note": "README/AGENTS.md/TODO.md 校验与 HEAD 一致；技术栈非本技能 Python 范式，仅作架构对照。"
+    },
+    {
+      "id": "hermes-office",
+      "local_dir": "examples/hermes-office",
+      "repo": "tonbistudio/hermes-office",
+      "ref": "main",
+      "subpath": "",
+      "pinned_sha": "85cecd19299a617ff17826b3c1d39167ed182a75",
+      "last_synced": "2026-12-09",
+      "note": "README 与 excel/README.md 校验与 HEAD 一致；上游已归档/低频更新。"
+    }
+  ],
+  "exclude": [
+    ".git",
+    "**/.DS_Store",
+    "**/Thumbs.db"
+  ],
+  "keep": [],
+  "protected": [
+    "SKILL.md",
+    "manifest.json",
+    "SYNCLOG.md",
+    "assets",
+    "docs",
+    "references",
+    "scripts",
+    ".sync_upstream",
+    "examples/ReadMe.md",
+    "fasthtml-support"
+  ]
+}

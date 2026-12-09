@@ -19,9 +19,12 @@
 ```
 OfficeWebAddIns-Python/
 ├── SKILL.md               # 技能主定义（S0 规划 → S9 打包，含门禁）
+├── manifest.json          # 上游快照台账（repo/ref/pinned_sha/local_dir）
+├── SYNCLOG.md             # 上游同步日志
 ├── docs/                  # 审计与排障文档（troubleshooting 等）
 ├── references/            # 逐环节方法论（00-15 篇）
-├── scripts/               # 可复用自动化工具（构建/校验/COM验证/打包）
+├── scripts/               # 可复用自动化工具（构建/校验/COM验证/打包/上游同步）
+│   └── sync_upstream.py   # 上游快照同步器（--check/--force/--only/--tarball）
 ├── assets/                # 模板代码片段、示例清单、启动/卸载脚本
 ├── examples/              # 原创实践项目
 │   └── viz-excel/         # 原创示例：类 Power BI 的 Excel 可视化加载项
@@ -44,6 +47,10 @@ OfficeWebAddIns-Python/
 | `office-js-docs-reference-main/` | <https://github.com/OfficeDev/office-js-docs-reference> | 微软官方 API 参考 |
 
 > `SKILL.md` 中引用的 `Office-Add-in-samples/Samples/...`、`office-js-docs-pr-main/docs/...`、`office-js-docs-reference-main/docs-ref-autogen/...` 等路径，均对应上述开源仓库的完整内容；若你的 Agent 需要这些本地资料，请自行 `git clone` 对应仓库，或按链接在线查阅。
+
+## 上游同步（维护者）
+
+`manifest.json` 登记 5 路上游快照及其 pinned SHA；运行 `python scripts/sync_upstream.py --check` 可检测漂移（占位目录与缺失目录也会报漂移），直接运行则下载固定 SHA 的 tarball、按 tree blob 校验后原子替换本地目录，并追加 `SYNCLOG.md`。自研文件（`SKILL.md`、`assets/`、`docs/`、`references/`、`scripts/`、`examples/ReadMe.md`、`fasthtml-support/`）不会被替换。
 
 ## 快速开始
 

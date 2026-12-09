@@ -49,6 +49,13 @@ agent_created: true
 
 > 两处官方页面未随包落地（商店认证策略、清单版本升级说明），如涉及按需自行处理；`includes/` `excludes/` 为文档嵌入片段，不单独读、参与检索。每步末尾的「**官方支撑**」给出该步的官方权威依据，**先读再动手**。
 
+**上游快照同步（维护技能本身，与 S1–S9 开发流程无关）**：随包落地的官方/开源快照已接入台账式上游同步，与 `VBA/xlwings`、`fastapi`、`fasthtml-desktop` 同范式。
+
+- `manifest.json` 是唯一台账：逐路记 `repo/ref/subpath/pinned_sha/local_dir/last_synced`。当前登记 5 路：`office-add-in-samples`（基线 `b4dbd9d4`，上游 HEAD 已前进）、`office-js-docs-pr`、`office-js-docs-reference`、`office-agents`（`hewliyang/office-agents`）、`hermes-office`（`tonbistudio/hermes-office`）。`examples/Word-Add-in-MarkdownConversion/` 已本地改造，不纳入台账。
+- `scripts/sync_upstream.py --check` 只检测漂移（有漂移退出码 1，不写盘）；直接运行则下载固定 SHA 的 tarball、按 tree blob 校验后原子替换 `local_dir`，并原子更新 manifest、追加 `SYNCLOG.md`。`--force <id>` 强制重拉，`--only <id>` 限单路，`--tarball <id>=<path>` 用本地归档。
+- 脚本只写 `local_dir`、`manifest.json`、`SYNCLOG.md`、`.sync_upstream/`；`SKILL.md`、`assets/`、`docs/`、`references/`、`scripts/`、`examples/ReadMe.md`、`fasthtml-support/` 永不随上游替换。上游结构/数量变化后，上面「官方知识已离线落地」的路径说明与 `examples/ReadMe.md` 的案例描述需人工复核。
+- 另一套 `scripts/sync_template.py` 是**技能内部**单一事实源同步（`assets/` → `examples/Pi4Word|PiForExcel`），不连上游仓库；两者用途不同，不要混用。
+
 **九步概览**：
 
 | 步骤          | 对应官方阶段                    | 做什么                  | 本步产物                                    |
