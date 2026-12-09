@@ -50,25 +50,9 @@
       "pinned_sha": "85cecd19299a617ff17826b3c1d39167ed182a75",
       "last_synced": "2026-12-09",
       "note": "README 与 excel/README.md 校验与 HEAD 一致；上游已归档/低频更新。"
-    },
-    {
-      "id": "word-markdown-conversion",
-      "local_dir": "examples/Word-Add-in-MarkdownConversion",
-      "repo": "OfficeDev/Word-Add-in-MarkdownConversion",
-      "ref": "master",
-      "subpath": "",
-      "pinned_sha": "c40b15c746dfd6e3a676dfff830a902ea5efc11d",
-      "last_synced": "2026-12-09",
-      "preserve": [
-        "certs/*",
-        "manifest.xml",
-        "src/*",
-        "启动.bat",
-        "卸载.bat"
-      ],
-      "note": "38 个上游原文与 master HEAD 归档逐字节匹配；本地追加 Python 运行链/一键脚本/适配 manifest，同步时用 preserve 保留，不纳入 blob 校验。"
     }
   ],
+  "_comment_word_case": "Word-Add-in-MarkdownConversion 曾作为 git 源（OfficeDev/...@master，preserve 保留运行链），但它同时是 bundles 供给目标，git 同步会先把目录补成上游纯前端 38 文件、令 provision 误判为已完整而跳过，导致运行链缺失。2026-12-09 移除该 git 源，Word 案例统一由 assets/bundles 供给（含完整 47 文件运行链），其上游来源仍记录在 examples/ReadMe.md 与 THIRD_PARTY_NOTICES.md。",
   "exclude": [
     ".git",
     "**/.DS_Store",
@@ -98,7 +82,7 @@
         "src/installer.py": "096f46c8ad04f24ba6554ab5debe4a33b4fcacff838567400571e17f19c5502d",
         "src/uninstall.py": "635b1aed71f04bb73c634efb22899a5fd04ee5f789d8e10fe70e796bd912e7bf",
         "src/cert_manager.py": "bacd13a87b9e9a68a2f47d8a9f132c6f16dcdab68a4be9d83e885c9ffd118c08",
-        "启动.bat": "a9f1f2990a601dce6301d684f29e006623caaf5cc0999099d542247a1aa4580e",
+        "启动.bat": "ff80fc85990ea8955c8e1520a54a8a381810527ee39cf58e2ab9b96fcd09a726",
         "卸载.bat": "c9cb31fcd65e47a86dc9773895564e47d43339507ce073c8c661e1630e2ea8da",
         "scripts/build_exe.py": "61401ec8b811e003385491691f0dc588f12d6cb148ca93693bd6c55b231be19d",
         "scripts/smoke_test.py": "e5def80199c2c77b0db82b9ffeeb5b60d0570727aa1d6428dfdbe05312351297",
@@ -106,7 +90,7 @@
         "scripts/sideload.py": "6f7b771ab275d2477ee28694881237c8b72515ef15db964479dc341a39febee0",
         "scripts/validate_manifest.py": "455d06f3a2f52d08638084a5bf5d37d5d074880bc5d18329d2a4a92602f6fd69"
       },
-      "note": "无外部 git 上游；骨架校验见 integrity，业务代码 src/app.py 与 webroot/ 为项目特有。"
+      "note": "无外部 git 上游；骨架校验见 integrity，业务代码 src/app.py 与 webroot/ 为项目特有。启动.bat 基线于 2026-12-09 随 auto_venv 升级同步更新。"
     },
     {
       "id": "piforexcel",
@@ -118,7 +102,7 @@
         "src/installer.py": "096f46c8ad04f24ba6554ab5debe4a33b4fcacff838567400571e17f19c5502d",
         "src/uninstall.py": "635b1aed71f04bb73c634efb22899a5fd04ee5f789d8e10fe70e796bd912e7bf",
         "src/cert_manager.py": "bacd13a87b9e9a68a2f47d8a9f132c6f16dcdab68a4be9d83e885c9ffd118c08",
-        "启动.bat": "a9f1f2990a601dce6301d684f29e006623caaf5cc0999099d542247a1aa4580e",
+        "启动.bat": "ff80fc85990ea8955c8e1520a54a8a381810527ee39cf58e2ab9b96fcd09a726",
         "卸载.bat": "c9cb31fcd65e47a86dc9773895564e47d43339507ce073c8c661e1630e2ea8da",
         "scripts/build_exe.py": "61401ec8b811e003385491691f0dc588f12d6cb148ca93693bd6c55b231be19d",
         "scripts/smoke_test.py": "e5def80199c2c77b0db82b9ffeeb5b60d0570727aa1d6428dfdbe05312351297",
@@ -126,7 +110,7 @@
         "scripts/sideload.py": "6f7b771ab275d2477ee28694881237c8b72515ef15db964479dc341a39febee0",
         "scripts/validate_manifest.py": "9598717385ba8b757da1c55e4f84c7bf58672d7691ab7eac7b62479158e88fdd"
       },
-      "note": "无外部 git 上游；骨架校验见 integrity，webroot/ 为 tmustier/pi-for-excel 魔改产物。"
+      "note": "无外部 git 上游；骨架校验见 integrity，webroot/ 为 tmustier/pi-for-excel 魔改产物。启动.bat 基线于 2026-12-09 随 auto_venv 升级同步更新。"
     },
     {
       "id": "hermes-for-excel",

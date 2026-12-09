@@ -49,25 +49,34 @@ agent_created: true
 
 > 两处官方页面未随包落地（商店认证策略、清单版本升级说明），如涉及按需自行处理；`includes/` `excludes/` 为文档嵌入片段，不单独读、参与检索。每步末尾的「**官方支撑**」给出该步的官方权威依据，**先读再动手**。
 
-**首次加载强制首步（不可跳过）**：本技能仓库为保持轻量，`examples/` 下 4 个案例（Pi4Word、PiForExcel、Word-Add-in-MarkdownConversion、hermes-for-excel）在仓库里**只有 README 占位**，完整可运行版本打包在 `assets/bundles/*.tar.gz`。**任何任务开始前，先运行一次**：
+## 0 使用前置：上游同步 + 案例补全 + 一键启动（首次安装必做）
+
+本技能经 GitHub 仓库分发时，官方/开源大快照只留 README 占位或无该目录，`examples/` 下 4 个案例（Pi4Word、PiForExcel、Word-Add-in-MarkdownConversion、hermes-for-excel）也**只有 README 占位**，完整可运行版打包在 `assets/bundles/*.tar.gz`。安装后本机这些内容尚不齐全。
+
+**首次使用本技能前（或发现任一上游目录占位/案例不可运行时），先运行：**
 
 ```bash
-python scripts/sync_upstream.py --bootstrap
+python scripts/sync_upstream.py --ensure
 ```
 
-它做两件事、不联网、不覆盖已有内容：① `--provision` 从供给包解包补全占位目录（校验 sha256 与文件数，原子替换，已完整则跳过）；② 生成 4 个案例的 `启动.bat`/`卸载.bat`。若只检测不写盘用 `--bootstrap --check`（有待补全时退出码 1）。补全后双击案例根目录的 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员运行一次以信任自签证书；私钥由 `src/cert_manager.py::ensure_certs()` 现场生成，不随仓库分发）。
+`--ensure` 是**唯一入口**，与 `VBA/xlwings`、`fastapi`、`fasthtml-desktop` 的 `--ensure` 同范式，一次自动完成三件事、全程幂等（已同步/已完整/脚本最新均跳过）：
 
-**上游快照同步（维护技能本身，与 S1–S9 开发流程无关）**：随包落地的官方/开源快照与案例已接入台账式同步，与 `VBA/xlwings`、`fastapi`、`fasthtml-desktop` 同范式，并扩展了「本地改造目录」「供给包补全」与「一键脚本生成」。
+1. **同步上游**：按 `manifest.json` 的 5 路 `sources` 检测 HEAD，漂移则下载固定 SHA 的 tarball、逐文件 blob 校验后原子替换（老快照路径可能超 Windows MAX_PATH，脚本已用长路径读写兼容）；
+2. **补全案例**：4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全（校验 sha256 + 文件数，已完整则跳过）；
+3. **一键脚本**：生成 4 个案例的 `启动.bat`/`卸载.bat`（python 型首次运行自动建 venv + 装依赖）。
 
-- `manifest.json` 是唯一台账，分四段：
-  - `sources`（git 源，6 路）：`repo/ref/subpath/pinned_sha/local_dir/last_synced`。`office-add-in-samples`（基线 `b4dbd9d4`，上游 HEAD 已前进）、`office-js-docs-pr`、`office-js-docs-reference`、`office-agents`（`hewliyang/office-agents`）、`hermes-office`（`tonbistudio/hermes-office`）、`word-markdown-conversion`（`OfficeDev/Word-Add-in-MarkdownConversion@master`，38 个上游原文逐字节匹配）。有本地改造的目录用 `preserve` 列出要保留的文件（如 Word 案例的 `src/`、`certs/`、`manifest.xml`、一键脚本），整体替换时不删除、不参与 blob 校验。
-  - `managed`（3 路，无干净 git 上游）：`pi4word`、`piforexcel`（本技能 `assets/` 模板自建骨架）、`hermes-for-excel`（Anthropic 独立构建，仅设计参考他仓）。用 `integrity`（关键文件 SHA256 基线）校验是否被改动，不联网替换。
-  - `bundles`（供给包，4 个案例）：`assets/bundles/<id>.tar.gz` 是案例完整可运行快照（排除私钥/证书/构建产物），`--provision` 校验 sha256 + 文件数后解包补全 `examples/` 占位目录。由 `scripts/build_bundles.py` 生成/更新。
-  - `launchers`（一键脚本规格，4 个案例）：声明每目录 `kind`（python/node）、`app`、`entry`、`port` 与逐字注释参数，`--launchers` 从 `scripts/launcher_templates/*.tpl` 渲染生成。
-- `scripts/sync_upstream.py --check` 一次检测全部：git 源 HEAD 漂移 + managed 完整性 + 一键脚本新鲜度（有漂移退出码 1，不写盘）。git 同步直接运行则下载固定 SHA 的 tarball、按 tree blob 校验后原子替换 `local_dir`，并原子更新 manifest、追加 `SYNCLOG.md`。`--force <id>` 强制重拉，`--only <id>` 限单路，`--tarball <id>=<path>` 用本地归档。
-- **一键脚本**：`python scripts/sync_upstream.py --launchers` 生成/重建 4 个案例的 `启动.bat`/`卸载.bat`（python 型：exe 优先→venv→python，首次运行自动建 venv 装依赖（requirements 含 cryptography）；node 型：npm 起 bridge + sideload）。`--launchers --check` 只校验；`--launcher-only <id>` 限单案例。上游替换覆盖了脚本时，重跑 `--launchers` 即可恢复。hermes 原有的土耳其语 `install/` 脚本保留不动，中文一键脚本是新增入口。
-- 脚本只写 `local_dir`、`manifest.json`、`SYNCLOG.md`、`.sync_upstream/`、launchers 声明的脚本路径；`SKILL.md`、`assets/`、`docs/`、`references/`、`scripts/`（模板除外）、`examples/ReadMe.md`、`fasthtml-support/` 永不随上游替换。上游结构/数量变化后，上面「官方知识已离线落地」的路径说明与 `examples/ReadMe.md` 的案例描述需人工复核。
-- 另一套 `scripts/sync_template.py` 是**技能内部**单一事实源同步（`assets/` → `examples/Pi4Word|PiForExcel` 的骨架 .py），与 sync_upstream 的 launchers 各管不同文件（前者管 .py，后者管 bat），不要混用。
+> **触发约定**：本技能无平台级安装钩子——靠本正文第 0 节作为强制首步，加载技能的 Agent 读到即执行 `--ensure`。只检测不写盘用 `--ensure --check`（有待同步/补全时退出码 1）。补全后双击案例根目录的 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员运行一次以信任自签证书；私钥由 `src/cert_manager.py::ensure_certs()` 现场生成，不随仓库分发）。
+
+**台账与工具（与 S1–S9 开发流程无关，仅维护技能本身）**：`manifest.json` 是唯一台账，分四段：
+
+- `sources`（git 源，5 路）：`repo/ref/subpath/pinned_sha/local_dir/last_synced`。`office-add-in-samples`（基线 `b4dbd9d4`，上游 HEAD 已前进）、`office-js-docs-pr`、`office-js-docs-reference`、`office-agents`（`hewliyang/office-agents`）、`hermes-office`（`tonbistudio/hermes-office`）。Word 案例已从 git 源移除——它同时是 bundle 供给目标，若两边都管会冲突；现统一由 bundle 供给完整运行链。
+- `managed`（3 路，无干净 git 上游）：`pi4word`、`piforexcel`（本技能 `assets/` 模板自建骨架）、`hermes-for-excel`（Anthropic 独立构建，仅设计参考他仓）。用 `integrity`（关键文件 SHA256 基线）校验是否被改动，不联网替换。
+- `bundles`（供给包，4 个案例）：`assets/bundles/<id>.tar.gz` 是案例完整可运行快照（排除私钥/证书/构建产物），由 `scripts/build_bundles.py` 生成/更新。
+- `launchers`（一键脚本规格，4 个案例）：声明每目录 `kind`（python/node）、`app`、`entry`、`port` 与逐字注释参数，从 `scripts/launcher_templates/*.tpl` 渲染生成。
+
+其它子命令：`--check`（全量检测，不写盘）、`--force <id>`（强制重拉）、`--only <id>`（限单路）、`--tarball <id>=<path>`（本地归档）、`--provision`（仅补全）、`--launchers` / `--launcher-only <id>`（仅脚本）、`--bootstrap`（兼容旧名，= 补全 + 脚本，不含 git 同步）。脚本只写 `local_dir`、`manifest.json`、`SYNCLOG.md`、`.sync_upstream/`、launchers 声明的脚本路径；`SKILL.md`、`assets/`、`docs/`、`references/`、`scripts/`（模板除外）、`examples/ReadMe.md`、`fasthtml-support/` 永不随上游替换。上游结构/数量变化后，上面「官方知识已离线落地」的路径说明与 `examples/ReadMe.md` 的案例描述需人工复核。
+
+另一套 `scripts/sync_template.py` 是**技能内部**单一事实源同步（`assets/` → `examples/Pi4Word|PiForExcel` 的骨架 .py），与 sync_upstream 的 launchers 各管不同文件（前者管 .py，后者管 bat），不要混用。
 
 **九步概览**：
 

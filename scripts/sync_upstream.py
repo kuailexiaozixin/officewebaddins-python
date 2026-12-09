@@ -3,13 +3,24 @@
 """OfficeWebAddIns-Python 技能上游快照同步器。
 
 用法：
-    python scripts/sync_upstream.py --check                  # 检测 git 源漂移 + managed 完整性 + 一键脚本新鲜度，不写盘
-    python scripts/sync_upstream.py                          # 同步有更新的上游（git 源）
+    python scripts/sync_upstream.py --ensure                 # ★统一入口（首次加载/安装后必做）：
+                                                            #   git 上游同步 + 占位补全 + 一键脚本生成，幂等
+    python scripts/sync_upstream.py --ensure --check         #   只检测上述三项是否就绪，不写盘
+    python scripts/sync_upstream.py --check                  # 检测 git 漂移 + managed 完整性 + 脚本新鲜度，不写盘
+    python scripts/sync_upstream.py                          # 只同步有更新的 git 源（不含补全/脚本生成）
     python scripts/sync_upstream.py --force <id> [<id> ...]  # 强制重拉指定源
     python scripts/sync_upstream.py --only <id> [<id> ...]   # 只处理指定源
     python scripts/sync_upstream.py --tarball <id>=<path>    # 用本地 tar.gz 代替下载
     python scripts/sync_upstream.py --launchers              # 从模板生成/重建一键启动·卸载脚本
-    python scripts/sync_upstream.py --launchers --check      # 只校验一键脚本是否为模板最新产物
+    python scripts/sync_upstream.py --provision              # 仅从供给包补全 examples 占位目录
+    python scripts/sync_upstream.py --bootstrap              # [兼容旧名] 补全 + 生成脚本（不联网、不含 git 同步）
+
+「安装后自动同步」说明：
+    本技能与 xlwings/fastapi/fasthtml-desktop 同范式——无平台级安装钩子，靠 SKILL.md 正文第 0 节
+    把 `--ensure` 列为「首次加载必做」的强制首步；加载技能的 Agent 读到即执行。--ensure 一次完成：
+    ① 6 路 git 上游按 HEAD 检测漂移并下载固定 SHA tarball 校验后原子替换（preserve 保留本地运行链）；
+    ② 4 个 examples 占位目录从 assets/bundles 解包补全；③ 生成 4 个案例的一键启动/卸载脚本。
+    全程幂等：已同步/已完整/脚本已是最新时均跳过。
 
 机制：
   1. 读 manifest.json：sources 为 git 源（repo/ref/subpath/pinned_sha/local_dir，含 preserve 保留本地文件）；
@@ -51,6 +62,21 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = SKILL_ROOT / "manifest.json"
 LOG = SKILL_ROOT / "SYNCLOG.md"
+
+
+def _long(p: Path) -> Path:
+    """Windows 上给绝对路径加 \\\\?\\ 前缀以绕过 MAX_PATH(260) 限制。
+
+    上游快照里有嵌套极深的文件（如 office-add-in-samples 的 skills/resources 路径），
+    拼上本技能目录后超过 260 字符；系统 LongPathsEnabled=0 时普通 open 会失败。
+    非 Windows 或未加前缀时原样返回。仅用于逐文件 IO，不影响边界判断（仍用普通 resolve 路径）。
+    """
+    if os.name != "nt":
+        return p
+    s = str(p)
+    if s.startswith("\\\\?\\"):
+        return p
+    return Path("\\\\?\\" + s)
 STATE = SKILL_ROOT / ".sync_upstream"
 LOCK = STATE / "lock"
 LAUNCHER_TPL = SKILL_ROOT / "scripts" / "launcher_templates"
@@ -200,17 +226,18 @@ def extract_tarball(tar_path: Path, stage: Path, subpath: str) -> None:
             target = (stage / rel).resolve()
             if target != stage.resolve() and not str(target).startswith(str(stage.resolve()) + os.sep):
                 raise SyncError(f"拒绝越界路径：{rel}")
+            io_target = _long(target)  # 让超长路径也能 mkdir/open（Windows MAX_PATH）
             if member.isdir():
-                target.mkdir(parents=True, exist_ok=True)
+                io_target.mkdir(parents=True, exist_ok=True)
             elif member.isfile():
-                target.parent.mkdir(parents=True, exist_ok=True)
+                io_target.parent.mkdir(parents=True, exist_ok=True)
                 src = tf.extractfile(member)
                 if src is None:
                     raise SyncError(f"无法读取归档成员：{member.name}")
-                with src, target.open("wb") as fh:
+                with src, io_target.open("wb") as fh:
                     shutil.copyfileobj(src, fh)
             elif member.issym():
-                target.parent.mkdir(parents=True, exist_ok=True)
+                io_target.parent.mkdir(parents=True, exist_ok=True)
                 if target.exists() or target.is_symlink():
                     target.unlink()
                 os.symlink(member.linkname, target)
@@ -229,9 +256,9 @@ def apply_keep(stage: Path, local_dir: Path, patterns: list[str]) -> set[str]:
             continue
         rel = path.relative_to(local_dir).as_posix()
         if any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch(path.name, p) for p in patterns):
-            dst = stage / rel
+            dst = _long(stage / rel)
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, dst)
+            shutil.copy2(_long(path), dst)
             kept.add(rel)
     return kept
 
@@ -241,15 +268,16 @@ def blob_sha(content: bytes) -> str:
 
 
 def verify_stage(stage: Path, tree: dict[str, tuple[str, str]], kept: set[str]) -> None:
-    actual = {
-        p.relative_to(stage).as_posix()
-        for p in stage.rglob("*")
-        if p.is_file() or p.is_symlink()
-    }
-    expected = set(tree)
-    missing = sorted(expected - actual)
-    # kept 文件是本地保留项（可能 upstream 里没有），不算多余
-    extra = sorted((actual - expected) - kept)
+    # 逐条按 tree 期望路径检查存在性：Windows 上 rglob 会漏掉 >260 字符的超长路径，
+    # 因此 missing 判定改用 _long + exists/is_file（长路径安全），不依赖 rglob 遍历。
+    missing = [rel for rel in tree if not _long(stage / rel).exists()]
+    # extra 检测用 rglob 作辅助：kept 是本地保留项（可能 upstream 里没有），不算多余。
+    # 注意 rglob 在 Windows 可能漏超长路径，故 extra 仅作提示，不因漏报而误判通过。
+    try:
+        actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file() or p.is_symlink()}
+        extra = sorted((actual - set(tree)) - kept)
+    except OSError:
+        extra = []
     if missing or extra:
         raise SyncError(
             f"stage 文件集不符（缺 {len(missing)}，多 {len(extra)}）："
@@ -258,7 +286,7 @@ def verify_stage(stage: Path, tree: dict[str, tuple[str, str]], kept: set[str]) 
     for rel, (sha, _mode) in tree.items():
         if rel in kept:
             continue
-        path = stage / rel
+        path = _long(stage / rel)
         content = os.readlink(path).encode("utf-8") if path.is_symlink() else path.read_bytes()
         if blob_sha(content) != sha:
             raise SyncError(f"blob 校验失败：{rel}")
@@ -479,12 +507,21 @@ def main() -> int:
     parser.add_argument("--launchers", action="store_true", help="从模板生成/校验一键启动·卸载脚本")
     parser.add_argument("--launcher-only", nargs="+", metavar="ID", help="只生成/校验指定 launcher")
     parser.add_argument("--provision", action="store_true", help="从供给包补全 examples 占位目录")
-    parser.add_argument("--bootstrap", action="store_true", help="首次加载自动执行：补全占位目录 + 生成一键脚本")
+    parser.add_argument("--bootstrap", action="store_true", help="[兼容旧名] 补全占位目录 + 生成一键脚本；等同 --ensure 但不含 git 同步")
+    parser.add_argument("--ensure", action="store_true", help="统一入口：git 上游同步 + 占位补全 + 一键脚本生成（幂等，首次加载必做）")
     args = parser.parse_args()
 
     cfg = load_manifest()
 
-    # ---- 首次加载一条龙：补全占位目录 + 生成一键脚本（不联网、不替换已完整目录）----
+    # ---- 统一入口 --ensure：git 上游同步 + 占位补全 + 一键脚本（与 xlwings/fastapi/fasthtml-desktop 同范式）----
+    # 一条命令完成『安装后自动同步』的全部动作；幂等，重复执行无副作用。
+    # --check 时只检测不写盘（供自动化校验用）。
+    if args.ensure:
+        if args.force or args.tarball or args.only or args.launcher_only or args.provision or args.launchers:
+            raise SyncError("--ensure 是统一入口，不能与 --force / --tarball / --only / --launcher-only / --provision / --launchers 同用")
+        # 落到下方统一同步流程：git 源同步 + 占位补全 + 一键脚本生成（末尾按 args.ensure 实际执行）
+
+    # ---- 兼容旧名 --bootstrap：补全占位目录 + 生成一键脚本（不联网、不替换已完整目录）----
     if args.bootstrap:
         if args.force or args.tarball or args.only or args.launchers or args.launcher_only or args.provision:
             raise SyncError("--bootstrap 不能与 --force / --tarball / --only / --launchers / --provision 同用")
@@ -622,22 +659,32 @@ def main() -> int:
         # ---- managed 目录完整性（不联网）----
         if not args.only or managed_selected(cfg, args.only):
             drift.extend(check_managed(cfg))
-        # ---- examples 占位目录供给状态（不联网）----
-        prov_drift = run_provision(cfg, check_only=True)
-        if prov_drift:
-            drift.append(f"供给包({prov_drift})")
-        # ---- 一键脚本新鲜度校验（不写盘）----
-        laundry_drift = run_launchers(cfg, check_only=True, ids=set(args.only) if args.only else None)
-        if laundry_drift:
-            drift.append(f"一键脚本({laundry_drift})")
+        # ---- examples 占位目录供给 ----
+        # --ensure：实际补全；其它模式：只检测并计入漂移。
+        if args.ensure:
+            n_prov = run_provision(cfg, check_only=args.check)
+            print(f"[ensure] 占位补全 {n_prov} 个目录" + ("（检测）" if args.check else "（已补全）"))
+        else:
+            prov_drift = run_provision(cfg, check_only=True)
+            if prov_drift:
+                drift.append(f"供给包({prov_drift})")
+        # ---- 一键脚本 ----
+        if args.ensure:
+            n_launch = run_launchers(cfg, check_only=args.check, ids=set(args.only) if args.only else None)
+            print(f"[ensure] 一键脚本 {n_launch} 个" + ("（检测）" if args.check else "（已生成）"))
+        else:
+            laundry_drift = run_launchers(cfg, check_only=True, ids=set(args.only) if args.only else None)
+            if laundry_drift:
+                drift.append(f"一键脚本({laundry_drift})")
 
     if log_lines:
         append_log(log_lines)
     if args.check:
         if drift:
-            print(f"[结论] 漂移 {len(drift)} 项：{', '.join(drift)}；git 源运行 `python scripts/sync_upstream.py`，一键脚本运行 `--launchers`。")
+            hint = "运行 `python scripts/sync_upstream.py --ensure` 完成全部同步。" if args.ensure else "git 源运行 `python scripts/sync_upstream.py`，一键脚本运行 `--launchers`。"
+            print(f"[结论] 漂移 {len(drift)} 项：{', '.join(drift)}；{hint}")
             return 1
-        print("[结论] 全部已同步，managed 与一键脚本均正常。")
+        print("[结论] 全部已同步，managed、供给包与一键脚本均正常。")
     return 0
 
 

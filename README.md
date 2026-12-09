@@ -24,7 +24,7 @@ OfficeWebAddIns-Python/
 ├── docs/                  # 审计与排障文档（troubleshooting 等）
 ├── references/            # 逐环节方法论（00-15 篇）
 ├── scripts/               # 可复用自动化工具（构建/校验/COM验证/打包/上游同步）
-│   ├── sync_upstream.py   # 统一同步器（--check/--force/--only/--tarball/--launchers/--provision/--bootstrap）
+│   ├── sync_upstream.py   # 统一同步器（--ensure★/--check/--force/--only/--tarball/--launchers/--provision/--bootstrap）
 │   ├── launcher_templates/  # 一键启动·卸载脚本模板（python/node 两套 *.tpl）
 │   └── build_bundles.py   # 供给包构建器（生成 assets/bundles/*.tar.gz）
 ├── assets/                # 模板代码片段、示例清单、启动/卸载脚本
@@ -53,16 +53,19 @@ OfficeWebAddIns-Python/
 
 > `SKILL.md` 中引用的 `Office-Add-in-samples/Samples/...`、`office-js-docs-pr-main/docs/...`、`office-js-docs-reference-main/docs-ref-autogen/...` 等路径，均对应上述开源仓库的完整内容；若你的 Agent 需要这些本地资料，请自行 `git clone` 对应仓库，或按链接在线查阅。
 
-## 上游同步（维护者）
+## 安装后自动同步（首次安装必做）
 
-`manifest.json` 是统一台账，分四段：`sources`（6 路 git 源，含 pinned SHA 与 `preserve` 本地保留文件）、`managed`（3 路本地改造/自研目录，用 SHA256 基线做完整性校验、不联网替换）、`bundles`（4 个案例供给包，校验 sha256 + 文件数后解包补全占位目录）、`launchers`（4 个案例的一键脚本生成规格）。
+本仓库为保持轻量，官方/开源大快照与 `examples/` 下 4 个案例在仓库里只留 README 占位。安装技能后先运行一次统一入口：
 
-- `python scripts/sync_upstream.py --check`：一次检测 git 源漂移 + managed 完整性 + 一键脚本新鲜度，有漂移退出码 1、不写盘。
-- `python scripts/sync_upstream.py`：下载固定 SHA 的 tarball、按 tree blob 校验后原子替换本地目录，`preserve` 文件保留，并更新 manifest、追加 `SYNCLOG.md`。`--force <id>` / `--only <id>` / `--tarball <id>=<path>` 可细化。
-- **首次加载强制首步**：`python scripts/sync_upstream.py --bootstrap` —— 从 `assets/bundles/*.tar.gz` 解包补全 `examples/` 下的 README 占位目录，并生成 4 个案例的一键脚本；不联网、不覆盖已完整目录。补全后双击案例根目录 `启动.bat` 即完成安装（首次需管理员信任自签证书，私钥现场生成不入库）。
-- `python scripts/sync_upstream.py --provision`：只做供给包补全；`--launchers`：从 `scripts/launcher_templates/*.tpl` 生成/重建一键脚本；对应加 `--check` 只校验。
+```bash
+python scripts/sync_upstream.py --ensure
+```
 
-自研文件（`SKILL.md`、`README.md`、`assets/`、`docs/`、`references/`、`scripts/`、`examples/ReadMe.md`、`fasthtml-support/`）不会被替换。
+`--ensure` 与 xlwings/fastapi/fasthtml-desktop 同范式，一次自动完成三件事、全程幂等（已同步/已完整/脚本最新均跳过）：① 按 `manifest.json` 的 5 路 `sources` 检测上游 HEAD，漂移则下载固定 SHA tarball、逐文件 blob 校验后原子替换（兼容 Windows 超长路径）；② 4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全；③ 生成 4 个案例的 `启动.bat`/`卸载.bat`。**无平台级安装钩子**——靠 SKILL.md 正文第 0 节作为强制首步，加载技能的 Agent 读到即执行。只检测用 `--ensure --check`（有待处理项退出码 1）。补全后双击案例根目录 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员信任自签证书，私钥现场生成不入库）。
+
+`manifest.json` 是统一台账，分四段：`sources`（5 路 git 源，含 pinned SHA；Word 案例已移除，统一由 bundle 供给完整运行链）、`managed`（3 路本地改造/自研目录，SHA256 基线校验、不联网替换）、`bundles`（4 个案例供给包）、`launchers`（4 个案例的一键脚本生成规格）。
+
+其它子命令：`--check`（全量检测，不写盘）、`--force <id>` / `--only <id>` / `--tarball <id>=<path>`（细化 git 同步）、`--provision`（仅补全）、`--launchers` / `--launcher-only <id>`（仅脚本）、`--bootstrap`（兼容旧名，= 补全 + 脚本、不含 git 同步）。每次实际替换都会原子更新 manifest 并追加 `SYNCLOG.md`。
 
 ## 快速开始
 
