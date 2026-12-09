@@ -384,7 +384,22 @@ def launcher_params(item: dict) -> dict:
         "EXTRA_ENV": item.get("extra_env", ""),
         "KILL_STALE": item.get("kill_stale", ""),
         "PORT": item.get("port", ""),
+        # 默认 fallback：不开 auto_venv 时用系统 python（保持旧行为）
+        "AUTO_VENV": "    set \"PY=python\"\n",
     }
+    if item.get("auto_venv") and item.get("kind", "python") == "python":
+        params["AUTO_VENV"] = (
+            "    echo [INFO] First run: creating venv and installing dependencies ...\n"
+            "    python -m venv .venv\n"
+            "    if errorlevel 1 (\n"
+            "        echo [ERROR] Failed to create venv. Is Python installed? & pause >nul & exit /b 1\n"
+            "    )\n"
+            "    \".venv\\Scripts\\python.exe\" -m pip install --quiet -r requirements.txt\n"
+            "    if errorlevel 1 (\n"
+            "        echo [ERROR] Dependency install failed. Check your network. & pause >nul & exit /b 1\n"
+            "    )\n"
+            "    set \"PY=.venv\\Scripts\\python.exe\"\n"
+        )  # auto_venv 开启时不再 fallback 到裸 python
     if item.get("kind", "python") == "python" and item.get("port") and not params["KILL_STALE"]:
         port = item["port"]
         params["KILL_STALE"] = (

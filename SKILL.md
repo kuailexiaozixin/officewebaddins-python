@@ -65,7 +65,7 @@ python scripts/sync_upstream.py --bootstrap
   - `bundles`（供给包，4 个案例）：`assets/bundles/<id>.tar.gz` 是案例完整可运行快照（排除私钥/证书/构建产物），`--provision` 校验 sha256 + 文件数后解包补全 `examples/` 占位目录。由 `scripts/build_bundles.py` 生成/更新。
   - `launchers`（一键脚本规格，4 个案例）：声明每目录 `kind`（python/node）、`app`、`entry`、`port` 与逐字注释参数，`--launchers` 从 `scripts/launcher_templates/*.tpl` 渲染生成。
 - `scripts/sync_upstream.py --check` 一次检测全部：git 源 HEAD 漂移 + managed 完整性 + 一键脚本新鲜度（有漂移退出码 1，不写盘）。git 同步直接运行则下载固定 SHA 的 tarball、按 tree blob 校验后原子替换 `local_dir`，并原子更新 manifest、追加 `SYNCLOG.md`。`--force <id>` 强制重拉，`--only <id>` 限单路，`--tarball <id>=<path>` 用本地归档。
-- **一键脚本**：`python scripts/sync_upstream.py --launchers` 生成/重建 4 个案例的 `启动.bat`/`卸载.bat`（python 型：exe 优先→venv→python；node 型：npm 起 bridge + sideload）。`--launchers --check` 只校验；`--launcher-only <id>` 限单案例。上游替换覆盖了脚本时，重跑 `--launchers` 即可恢复。hermes 原有的土耳其语 `install/` 脚本保留不动，中文一键脚本是新增入口。
+- **一键脚本**：`python scripts/sync_upstream.py --launchers` 生成/重建 4 个案例的 `启动.bat`/`卸载.bat`（python 型：exe 优先→venv→python，首次运行自动建 venv 装依赖（requirements 含 cryptography）；node 型：npm 起 bridge + sideload）。`--launchers --check` 只校验；`--launcher-only <id>` 限单案例。上游替换覆盖了脚本时，重跑 `--launchers` 即可恢复。hermes 原有的土耳其语 `install/` 脚本保留不动，中文一键脚本是新增入口。
 - 脚本只写 `local_dir`、`manifest.json`、`SYNCLOG.md`、`.sync_upstream/`、launchers 声明的脚本路径；`SKILL.md`、`assets/`、`docs/`、`references/`、`scripts/`（模板除外）、`examples/ReadMe.md`、`fasthtml-support/` 永不随上游替换。上游结构/数量变化后，上面「官方知识已离线落地」的路径说明与 `examples/ReadMe.md` 的案例描述需人工复核。
 - 另一套 `scripts/sync_template.py` 是**技能内部**单一事实源同步（`assets/` → `examples/Pi4Word|PiForExcel` 的骨架 .py），与 sync_upstream 的 launchers 各管不同文件（前者管 .py，后者管 bat），不要混用。
 
