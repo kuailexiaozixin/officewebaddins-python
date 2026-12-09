@@ -22,6 +22,13 @@ for /f "tokens=5" %%p in ('netstat -ano ^| findstr "LISTENING" ^| findstr ":{{PO
     echo [INFO] 停止端口 {{PORT}} 进程：PID %%p
     taskkill /PID %%p /F >nul 2>nul
 )
+
+REM ---- 卸载=安装逆操作：清理 npm install 创建的 node_modules（{{APP_DIR}}/）----
+if exist "{{APP_DIR}}\node_modules" (
+    echo [INFO] 清理依赖: {{APP_DIR}}\node_modules ...
+    rmdir /s /q "{{APP_DIR}}\node_modules" 2>nul
+    if exist "{{APP_DIR}}\node_modules" (echo [WARN] node_modules 未能删除，可能被占用。) else (echo [OK] 已删除 {{APP_DIR}}\node_modules。)
+)
 echo.
-echo [INFO] {{APP}} 卸载流程完成（不会删除你的 Hermes 配置/Caddyfile）。按任意键关闭...
+echo [INFO] {{APP}} 卸载流程完成（依赖 node_modules 已清理；不会删除你的 Hermes 配置/Caddyfile）。按任意键关闭...
 pause >nul

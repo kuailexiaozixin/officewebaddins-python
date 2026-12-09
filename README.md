@@ -25,7 +25,7 @@ OfficeWebAddIns-Python/
 ├── references/            # 逐环节方法论（00-15 篇）
 ├── scripts/               # 可复用自动化工具（构建/校验/COM验证/打包/上游同步）
 │   ├── sync_upstream.py   # 统一同步器（--ensure★/--check/--force/--only/--tarball/--launchers/--provision/--bootstrap）
-│   ├── launcher_templates/  # 一键启动·卸载脚本模板（python/node 两套 *.tpl）
+│   ├── launcher_templates/  # 一键启动·卸载脚本模板（python/node/pnpm/hermes-office 四套 *.tpl）
 │   └── build_bundles.py   # 供给包构建器（生成 assets/bundles/*.tar.gz）
 ├── assets/                # 模板代码片段、示例清单、启动/卸载脚本
 │   └── bundles/           # 4 个案例的完整可运行供给包（*.tar.gz，首次加载自动解包）
@@ -61,7 +61,7 @@ OfficeWebAddIns-Python/
 python scripts/sync_upstream.py --ensure
 ```
 
-`--ensure` 与 xlwings/fastapi/fasthtml-desktop 同范式，一次自动完成三件事、全程幂等（已同步/已完整/脚本最新均跳过）：① 按 `manifest.json` 的 6 路 `sources` 检测上游 HEAD，漂移则下载固定 SHA tarball、逐文件 blob 校验后原子替换（兼容 Windows 超长路径）；② 4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全，`viz-excel` 由 git 源 `kuailexiaozixin/viz-excel` 同步补全；③ 生成 6 个案例的 `启动.bat`/`卸载.bat`（全部案例目录均以 `preserve` 保护脚本，git 同步不删除）。**无平台级安装钩子**——靠 SKILL.md 正文第 0 节作为强制首步，加载技能的 Agent 读到即执行。只检测用 `--ensure --check`（有待处理项退出码 1）。补全后双击案例根目录 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员信任自签证书，私钥现场生成不入库）。
+`--ensure` 与 xlwings/fastapi/fasthtml-desktop 同范式，一次自动完成三件事、全程幂等（已同步/已完整/脚本最新均跳过）：① 按 `manifest.json` 的 6 路 `sources` 检测上游 HEAD，漂移则下载固定 SHA tarball、逐文件 blob 校验后原子替换（兼容 Windows 超长路径）；② 4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全，`viz-excel` 由 git 源 `kuailexiaozixin/viz-excel` 同步补全；③ 生成 6 个案例的 `启动.bat`/`卸载.bat`（全部案例目录均以 `preserve` 保护脚本，git 同步不删除；卸载默认清理安装时创建的 .venv/node_modules）。**无平台级安装钩子**——靠 SKILL.md 正文第 0 节作为强制首步，加载技能的 Agent 读到即执行。只检测用 `--ensure --check`（有待处理项退出码 1）。补全后双击案例根目录 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员信任自签证书，私钥现场生成不入库）。
 
 `manifest.json` 是统一台账，分四段：`sources`（6 路 git 源，含 pinned SHA；新增 `kuailexiaozixin/viz-excel`，Word 案例已移除、统一由 bundle 供给）、`managed`（3 路本地改造/自研目录，SHA256 基线校验、不联网替换）、`bundles`（4 个案例供给包）、`launchers`（6 个案例的一键脚本生成规格：python/node/pnpm/hermes-office 四种类型）。
 

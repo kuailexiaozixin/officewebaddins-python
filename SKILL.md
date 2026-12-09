@@ -63,7 +63,7 @@ python scripts/sync_upstream.py --ensure
 
 1. **同步上游**：按 `manifest.json` 的 6 路 `sources` 检测 HEAD，漂移则下载固定 SHA 的 tarball、逐文件 blob 校验后原子替换（老快照路径可能超 Windows MAX_PATH，脚本已用长路径读写兼容）；
 2. **补全案例**：4 个 `examples/` 占位目录从 `assets/bundles/*.tar.gz` 解包补全（校验 sha256 + 文件数，已完整则跳过）；
-3. **一键脚本**：生成 6 个案例的 `启动.bat`/`卸载.bat`（python 型首次自动建 venv 装依赖；pnpm 型起 Vite 侧载；hermes-office 型先检测外部 Hermes 网关再起 Caddy + 加载项）。全部 7 个案例的 git 源 / bundle 目录均以 `preserve` 保护一键脚本，git 同步不会删除。
+3. **一键脚本**：生成 6 个案例的 `启动.bat`/`卸载.bat`（python 型首次自动建 venv 装依赖；pnpm 型起 Vite 侧载；hermes-office 型先检测外部 Hermes 网关再起 Caddy + 加载项）。全部 7 个案例的 git 源 / bundle 目录均以 `preserve` 保护一键脚本，git 同步不会删除。卸载=安装逆操作：卸载脚本默认清理安装时创建的依赖（python 型删 `.venv`、pnpm/node/hermes-office 型删 `node_modules`，`--what-if` 演练仅报告不删；npm 开发证书在用户目录跨插件共享不删）。
 
 > **触发约定**：本技能无平台级安装钩子——靠本正文第 0 节作为强制首步，加载技能的 Agent 读到即执行 `--ensure`。只检测不写盘用 `--ensure --check`（有待同步/补全时退出码 1）。补全后双击案例根目录的 `启动.bat` 即完成证书信任 + 环回豁免 + 侧载注册 + 起服务 + 开宿主（首次需管理员运行一次以信任自签证书；私钥由 `src/cert_manager.py::ensure_certs()` 现场生成，不随仓库分发）。
 
